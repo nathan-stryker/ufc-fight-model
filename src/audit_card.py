@@ -184,14 +184,23 @@ def main():
         # Match UFC.com's listing by fighter last names, not position -- our
         # order can differ (scrape_upcoming_card.MANUAL_CARDS) and a newly
         # added bout may not be on UFC.com at all.
+        # Prefer the listing where BOTH last names match; a one-name match is
+        # only a fallback (replacement bouts). First-match-on-either paired
+        # Mairon Santos vs. Abdullaev with Riley vs. Gabriel Santos's
+        # listing (UFC Fight Night 295, 2026-11-30).
         ub = {"slugs": [], "countries": [], "names": []}
+        best, best_score = None, 0
         for cand in ufc_bouts:
             cl = [last_name(n) for n in cand["names"]]
-            if last_name(bout["nameA"]) in cl or last_name(bout["nameB"]) in cl:
-                ub = dict(cand)
-                if cl and cl[0] != last_name(bout["nameA"]):  # UFC.com lists the corners the other way round
-                    ub = {k: list(reversed(v)) for k, v in cand.items()}
-                break
+            score = (last_name(bout["nameA"]) in cl) + (last_name(bout["nameB"]) in cl)
+            if score > best_score:
+                best, best_score = cand, score
+        if best is not None:
+            cl = [last_name(n) for n in best["names"]]
+            ub = dict(best)
+            # UFC.com lists the corners the other way round
+            if len(cl) == 2 and (cl[1] == last_name(bout["nameA"]) or cl[0] == last_name(bout["nameB"])):
+                ub = {k: list(reversed(v)) for k, v in best.items()}
         for side in ("A", "B"):
             fid, card_name = bout[f"id{side}"], bout[f"name{side}"]
             f = fighters.get(fid)
