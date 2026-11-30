@@ -128,6 +128,7 @@ MANUAL = {
     "Modestino Rodrigues": {"stance": "Orthodox"},
     "Abdul Hussein": {"reach_in": 67.0},
     "Luke Riley": {"stance": "Orthodox"},
+    "Anvarbek Daniyalbekov": {"reach_in": 72.8, "stance": "Orthodox"},  # user-supplied 2026-11-30
 }
 
 
