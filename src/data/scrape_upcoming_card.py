@@ -570,22 +570,24 @@ MANUAL_CARDS = {
     "UFC Fight Night 295": {
         "main_card": 6,
         "order": [
-            # Full running order from the user, 2026-11-23 (top of the card first).
+            # Full running order from the user, 2026-11-30 (top of the card first).
             ("Israel Adesanya", "Shara Magomedov"),
             ("Ian Machado Garry", "Yaroslav Amosov"),
+            ("Luke Riley", "Gabriel Santos"),
             ("Levan Chokheli", "Islam Dulatov"),
-            ("Ion Cutelaba", "Magomed Tuchalov"),
             ("Mairon Santos", "Akbar Abdullaev"),
-            ("Serghei Spivac", "Mario Pinto"),
-            ("Jafel Filho", "Bruno Silva"),  # featured prelim
-            ("Matthieu Duclos", "Modestino Rodrigues"),
+            ("Ion Cutelaba", "Magomed Tuchalov"),
+            ("Uran Satybaldiev", "Ivan Gnizditskiy"),  # featured prelim
             ("Abdul Hussein", "Hecher Sosa"),
-            ("Uran Satybaldiev", "Ivan Gnizditskiy"),
-            ("JunYong Park", "Marco Tulio"),
-            ("Mahammadali Osmanli", "Pavel Andrusca"),
             ("Mateusz Rebecki", "Elves Brener"),
-            ("Luke Riley", "Gabriel Santos"),  # opener
+            ("Matthieu Duclos", "Modestino Rodrigues"),
+            ("Jafel Filho", "Bruno Silva"),
+            ("Mahammadali Osmanli", "Pavel Andrusca"),
+            ("JunYong Park", "Marco Tulio"),
+            ("Robert Bryczek", "Anvarbek Daniyalbekov"),  # opener
         ],
+        # Off the card per the user (2026-11-30); ufc.com still lists it.
+        "removed": [("Serghei Spivac", "Mario Pinto")],
         "added": {
             # Not on ufc.com yet; weight classes from Sherdog's event page (2026-11-23).
             frozenset({"mateusz rebecki", "elves brener"}): {"weight_class": "Lightweight", "is_title_fight": False},
