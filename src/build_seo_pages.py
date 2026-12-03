@@ -724,7 +724,41 @@ def build_event(card, payload, metrics, preds=None, graded=None):
         if d.is_dir() and d.name not in live and (d / "index.html").exists():
             if preds is not None or frozenset(d.name.split("-vs-")) in live_pairs:
                 shutil.rmtree(d)
+    if preds is not None:
+        redirect_renamed_event(ev_slug, slug(short_ev), live)
     return len(bouts)
+
+
+def _redirect_page(to):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{SITE}{to}"><meta http-equiv="refresh" content="0; url={to}">'
+            f'<title>Moved</title></head><body><a href="{to}">This card has moved.</a></body></html>')
+
+
+def redirect_renamed_event(ev_slug, num_slug, live):
+    """An upcoming event renamed mid-week (a headliner swap: UFC Fight Night
+    295 went from "Adesanya vs. Magomedov" to "Adesanya vs. Kopylov",
+    2026-12-03) gets a new slug, leaving the old folder listed as a second
+    copy of the same card. Turn any other ungraded folder for the same event
+    number into redirect stubs (no event.json, so it drops out of the index
+    and sitemap): fight pages still on the card go to their new page, the
+    rest to the new event page."""
+    new_url = f"/events/{ev_slug}/"
+    for old in (DOCS / "events").iterdir():
+        meta = old / "event.json"
+        if old.name == ev_slug or not old.name.startswith(num_slug + "-") or not meta.exists():
+            continue
+        if json.loads(meta.read_text(encoding="utf-8")).get("graded"):
+            continue
+        fights = [d.name for d in old.iterdir() if d.is_dir()]
+        shutil.rmtree(old)
+        old.mkdir()
+        (old / "index.html").write_text(_redirect_page(new_url), encoding="utf-8")
+        for f in fights:
+            (old / f).mkdir()
+            to = f"{new_url}{f}/" if f in live else new_url
+            (old / f / "index.html").write_text(_redirect_page(to), encoding="utf-8")
+        print(f"seo pages: {old.name} -> redirects to {ev_slug}")
 
 
 def build_index_and_sitemap():

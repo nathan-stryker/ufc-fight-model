@@ -571,7 +571,7 @@ MANUAL_CARDS = {
         "main_card": 6,
         "order": [
             # Full running order from the user, 2026-11-30 (top of the card first).
-            ("Israel Adesanya", "Shara Magomedov"),
+            ("Israel Adesanya", "Roman Kopylov"),  # Magomedov withdrew; Kopylov in (user, 2026-12-03)
             ("Ian Machado Garry", "Yaroslav Amosov"),
             ("Luke Riley", "Gabriel Santos"),
             ("Levan Chokheli", "Islam Dulatov"),
@@ -587,11 +587,12 @@ MANUAL_CARDS = {
             ("Robert Bryczek", "Anvarbek Daniyalbekov"),  # opener
         ],
         # Off the card per the user (2026-11-30); ufc.com still lists it.
-        "removed": [("Serghei Spivac", "Mario Pinto")],
+        "removed": [("Serghei Spivac", "Mario Pinto"), ("Israel Adesanya", "Shara Magomedov")],
         "added": {
             # Not on ufc.com yet; weight classes from Sherdog's event page (2026-11-23).
             frozenset({"mateusz rebecki", "elves brener"}): {"weight_class": "Lightweight", "is_title_fight": False},
             frozenset({"luke riley", "gabriel santos"}): {"weight_class": "Featherweight", "is_title_fight": False},
+            frozenset({"israel adesanya", "roman kopylov"}): {"weight_class": "Middleweight", "is_title_fight": False},
         },
     },
 }
