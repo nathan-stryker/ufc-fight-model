@@ -1285,6 +1285,8 @@
   .rh-wc0 { margin-top: 0.9rem; color: var(--ink-dim); font-size: 0.85rem; }
   .rh-wc0 b { color: var(--ink); font-size: 1.1rem; }
   .rh-done { margin: 1rem 0 0.25rem; }
+  .rh-next { margin: 0.9rem 0 0.2rem; text-align: center; }
+  .rh-next b { display: block; font-size: 2rem; line-height: 1.1; color: var(--gold); }
   .rh-grid-sm { font-size: 1.1rem; letter-spacing: 0.05em; margin-top: 0.3rem; word-break: break-all; }
   .rh-h { font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em; color: var(--ink-dim); margin: 1.4rem 0 0.5rem; font-weight: 600; }
   .rh-modes { display: grid; gap: 0.45rem; }
@@ -2138,7 +2140,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     if (G) G.token.dead = true;
     G = null;
     const st = load(), days = st.days || {}, no = todayNo(), raw = dailySpot(no), k = RH.prepSpot(raw), sit = situation(k);
-    const done = days[no];
+    const done = days[no], cur = st.cur && st.cur.no === no && st.cur.id === raw.id ? st.cur : null;
     const week = [];
     const dow = (new Date().getDay() + 6) % 7;
     for (let i = 0; i < 7; i++) {
@@ -2154,35 +2156,15 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
         <div class="rh-sub">${esc(sit.sub)}</div>
         <p class="rh-you-are">You're <b class="rh-you">${esc(k.P.name)}</b> against <b class="rh-them">${esc(k.O.name)}</b> · ${esc(raw.ev)} · ${fmtDate(raw.d)}</p>
         ${done ? `<div class="rh-done">Today: <b>${done.score}</b> · ${done.win ? "history rewritten" : "history repeated"}<div class="rh-grid-sm">${done.grid.split("").map((g) => SQ[g]).join("")}</div></div>
-          <div class="rh-row"><button class="rh-go" data-act="share-today">Share</button><button class="rh-ghost" data-act="replay">Play it again</button></div>`
-          : `<button class="rh-go rh-wide" data-act="daily">Play today's fight</button>`}
-        <p class="rh-note">Can you do better than ${esc(k.P.last)} did? A new fight every day.</p>
+          <div class="rh-row"><button class="rh-go" data-act="share-today">Share</button>${cur && cur.done ? `<button class="rh-ghost" data-act="daily">See your fight</button>` : ""}</div>
+          <div class="rh-next"><span class="rh-label">Next fight in</span><b class="display" id="rh-count">${countdown()}</b></div>`
+          : `<button class="rh-go rh-wide" data-act="daily">${cur ? "Continue today's fight" : "Play today's fight"}</button>`}
+        <p class="rh-note">${done ? "One fight a day. Come back tomorrow for the next one." : `One fight a day, one try. Can you do better than ${esc(k.P.last)} did?`}</p>
       </section>
-      <h3 class="rh-h">More ways to play</h3>
-      <div class="rh-modes">
-        <button class="rh-mode" data-act="survivor"><b>Survivor</b><span>Title fights back to back. One loss ends it.${st.survBest ? ` Best run: ${st.survBest}` : ""}</span></button>
-        <button class="rh-mode" data-act="classics"><b>Classics</b><span>${META.classics.length} famous upsets, any time</span></button>
-        <button class="rh-mode" data-act="practice"><b>Practice</b><span>A random spot from ${META.count} five-round fights</span></button>
-      </div>
       <h3 class="rh-h">Your week</h3>
       <div class="rh-week">${week.join("")}</div>
       <p class="rh-statline mono">${plays} played · streak ${streak(days)}${plays ? ` · average ${Math.round(Object.values(days).reduce((a, d) => a + d.score, 0) / plays)}` : ""}</p>
       <div class="rh-row"><button class="rh-link" data-act="how">How to play</button></div>`;
-  }
-
-  function classics() {
-    const st = load(), best = st.best || {};
-    app.innerHTML = `
-      <button class="rh-back" data-act="home">&larr; Back</button>
-      <h3 class="rh-h">Classics</h3>
-      <div class="rh-list">${META.classics.map((id) => {
-        const raw = BY_ID[id]; if (!raw) return "";
-        const b = best[id];
-        return `<button class="rh-item${b && b.win ? " is-won" : ""}" data-act="spot" data-id="${id}">
-          <span class="rh-item-top mono">${esc(raw.ev)} · ${raw.d.slice(0, 4)}${b ? `<span>${b.win ? "Rewritten" : "Best"} ${b.score}</span>` : ""}</span>
-          <span class="rh-item-names display">${esc(raw.p.n)} <em>vs</em> ${esc(raw.o.n)}</span>
-          <span class="rh-item-hist">History: ${esc(histLine(raw))}</span></button>`;
-      }).join("")}</div>`;
   }
 
   function howTo() {
@@ -2197,6 +2179,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
         <li>You start at the bell of the round where it turned, with the earlier rounds already on the cards.</li>
         <li>Every 30 seconds, read their look and make the call. Counters beat pressure, kicks beat waiting, a level change beats a big swing.</li>
         <li>Both fighters fight with the numbers they really had going into that night.</li>
+        <li>One fight a day, and one try at it. Your score locks in when the fight ends; a new fight drops at midnight.</li>
         <li>On a keyboard, the number keys make the calls.</li>
       </ul>
       <p>After each exchange, the big number is how it moved your win chance. The square grades your call, whatever happened:</p>
@@ -2212,15 +2195,47 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
 
   // ---------- the fight ----------
   const tick = () => new Promise((r) => setTimeout(r, 0));
-  async function startSpot(raw, mode, extra) {
+  const countdown = () => {
+    const left = Math.max(0, localMidnight(new Date()) + dayMs - Date.now());
+    return `${Math.floor(left / 3600000)}h ${String(Math.floor(left / 60000) % 60).padStart(2, "0")}m`;
+  };
+  // Each exchange's dice come from the fight's seed and how far in it is,
+  // so refreshing the page can't re-roll an exchange.
+  const rndFor = (salt) => RH.seeded((G.seed + G.feed.length * 9973 + salt) >>> 0);
+  function persist(extra) {
+    const g = G;
+    save((st) => {
+      st.cur = { no: g.no, id: g.raw.id, seed: g.seed, s: g.s, decisions: g.decisions, feed: g.feed, wc: g.wc,
+                 last: g.last, between: g.between, simmed: g.simmed, begun: true, ...(extra || {}) };
+    });
+  }
+
+  // One fight a day, one try: a fight in progress is saved after every call
+  // and picked back up where it was; a finished one only shows its recap.
+  async function startDaily() {
+    const no = todayNo(), raw = dailySpot(no), st = load();
+    const cur = st.cur && st.cur.no === no && st.cur.id === raw.id ? st.cur : null;
     if (G) G.token.dead = true;
     app.innerHTML = `<div class="rh-loading"><span class="rh-spin"></span> Setting up ${esc(raw.p.n)} vs ${esc(raw.o.n)}…</div>`;
     await tick(); await tick();
     const k = RH.prepSpot(raw);
     RH.calibrate(k);
-    const rnd = RH.seeded((Math.random() * 4294967296) >>> 0);
-    const s = RH.initState(k, rnd);
-    G = { raw, k, s, rnd, mode, extra: extra || {}, decisions: [], feed: [], wc: [], token: {}, busy: false, last: null, between: false };
+    if (cur) {
+      G = { raw, k, no, seed: cur.seed, s: cur.s, decisions: cur.decisions, feed: cur.feed, wc: cur.wc, last: cur.last,
+            between: cur.between, simmed: cur.simmed, token: {}, busy: false };
+      if (cur.done || G.s.over) return end();
+      G.ev = evaluate(G.s, k, G.token);
+      if (G.last && G.last.after == null) {
+        const g = G;
+        g.ev.then((e) => { if (e && G === g && g.last && g.last.after == null) { g.last.after = e.V; persist(); if (!g.busy) fightScreen(); } });
+      }
+      fightScreen();
+      app.scrollIntoView({ block: "start" });
+      return;
+    }
+    const seed = (Math.random() * 4294967296) >>> 0;
+    const s = RH.initState(k, RH.seeded(seed));
+    G = { raw, k, no, seed, s, decisions: [], feed: [], wc: [], last: null, between: false, token: {}, busy: false };
     G.ev = evaluate(s, k, G.token);
     intro();
     window.scrollTo(0, 0);
@@ -2259,7 +2274,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
       ${row("Subs / 15", ps.sub15, os.sub15, f1, true)}</table>`;
   }
 
-  const modeTag = () => G.mode === "daily" ? `Today's fight · No. ${G.extra.no}${G.extra.replay ? " · replay" : ""}` : G.mode === "survivor" ? `Survivor · fight ${G.extra.run + 1}` : G.mode === "classic" ? "Classic" : "Practice";
+  const modeTag = () => `Today's fight · No. ${G.no}`;
 
   async function intro() {
     const { raw, k } = G, sit = situation(k);
@@ -2276,6 +2291,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
         <div class="rh-hist"><span class="rh-label">What really happened</span>${esc(histLine(raw))}</div>
         <div class="rh-wc0">Win chance now <b id="rh-wc0">…</b></div>
         <button class="rh-go rh-wide" data-act="begin">Take the corner</button>
+        <p class="rh-note">One try. Once you take the corner, the fight counts.</p>
         <details class="rh-tape-wrap"><summary>Tale of the tape</summary>${tape(k)}</details>
       </section>`;
     const ev = await G.ev;
@@ -2322,14 +2338,14 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
 
   function resultCard(r) {
     if (!r) return "";
-    const d = Math.round((r.after - r.before) * 100);
+    const pending = r.after == null, d = pending ? 0 : Math.round((r.after - r.before) * 100);
     const g = r.grade;
     const gtxt = !g ? "" : g === "G" ? (r.isBest ? "the best one." : "as good as the best.") : `${{ Y: "close.", O: "costly.", R: "a big miss." }[g]} Best was ${esc(r.bestName)} (${pct(r.bestQ)} vs ${pct(r.myQ)}).`;
     return `<div class="rh-res">
       <div class="rh-res-top"><span class="rh-delta ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : ""}${d}</span>
         <div><div class="rh-res-head rh-tone-${r.tone || "flat"}">${esc(r.head || "The exchange")}</div>
         <div class="rh-res-lines">${r.lines.map((l) => `<div class="${l.cls}">${esc(l.text)}</div>`).join("")}</div>
-        <div class="rh-res-wc mono">Win chance ${pct(r.before)} → ${pct(r.after)}</div></div></div>
+        <div class="rh-res-wc mono">Win chance ${pct(r.before)} → ${pending ? "…" : pct(r.after)}</div></div></div>
       ${g ? `<div class="rh-res-grade"><span class="rh-sq g-${g}">${GMARK[g]}</span><span>Your call, ${esc(r.myName)}: ${gtxt}</span></div>` : ""}
     </div>`;
   }
@@ -2367,7 +2383,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
       ${top}
       ${body}
       ${pbp(G.feed.slice().reverse())}
-      <div class="rh-row rh-foot"><button class="rh-link" data-act="restart">↺ Start over</button><button class="rh-link" data-act="how">How to play</button></div>`;
+      <div class="rh-row rh-foot"><button class="rh-link" data-act="home">&larr; Home</button><button class="rh-link" data-act="how">How to play</button></div>`;
   }
 
   async function call(i) {
@@ -2379,7 +2395,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     if (!ev || G !== g) return;
     const r0 = s.r, t0 = s.t, lookAtCall = RH.lookText(s, k).t;
     const L = { lines: [], head: "", tone: "" };
-    RH.step(s, k, i, g.rnd, L);
+    RH.step(s, k, i, rndFor(1), L);
     const d = { Q: ev.Q, pi: ev.pi, best: ev.best, pick: i, set, r: r0 };
     d.grade = RH.gradeOf(d);
     g.decisions.push(d);
@@ -2388,18 +2404,20 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
                   bestName: RH.SETS[set][bj].name, bestQ: ev.best, myQ: ev.Q[i], myName: RH.SETS[set][i].name };
     g.feed.push({ r: r0, t: clock(RS - t0), call: RH.SETS[set][i].name, look: lookAtCall, lines: L.lines, grade: d.grade });
     g.wc.push(ev.V);
+    g.last = res; g.between = !s.over && s.r !== r0;
+    if (s.over) res.after = s.win;
+    persist();
     g.busyText = "The exchange plays out…"; fightScreen();
     g.token.dead = true; g.token = {};
-    if (s.over) res.after = s.win;
-    else {
+    if (!s.over) {
       g.ev = evaluate(s, k, g.token);
       const e2 = await g.ev;
       if (!e2 || G !== g) return;
       res.after = e2.V;
+      persist();
     }
-    g.last = res; g.busy = false;
+    g.busy = false;
     if (s.over) return end();
-    g.between = s.r !== r0;
     fightScreen();
   }
 
@@ -2407,11 +2425,12 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     const { s, k } = G;
     G.token.dead = true;
     let guard = 0;
+    const rnd = rndFor(2);
     while (!s.over && guard++ < 500) {
       const L = { lines: [], head: "" };
       const r0 = s.r, t0 = s.t, set = RH.setFor(s, 0);
-      const pc = RH.sample(RH.weights(s, k, 0), G.rnd);
-      RH.step(s, k, pc, G.rnd, L);
+      const pc = RH.sample(RH.weights(s, k, 0), rnd);
+      RH.step(s, k, pc, rnd, L);
       G.feed.push({ r: r0, t: clock(RS - t0), call: RH.SETS[set][pc].name + " (auto)", look: "", lines: L.lines, grade: null });
     }
     G.simmed = true;
@@ -2423,15 +2442,9 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     const won = s.win === 1, draw = s.win === 0.5;
     const sc = G.decisions.length ? RH.score(G.decisions, RH.hashStr(raw.id)) : 0;
     const grid = G.decisions.map((d) => d.grade).join("");
-    G.wc.push(s.win);
-    const mode = G.mode;
-    save((st) => {
-      st.best = st.best || {};
-      const b = st.best[raw.id];
-      if (!b || (won && !b.win) || (won === !!b.win && sc > b.score)) st.best[raw.id] = { score: sc, win: won };
-      if (mode === "daily" && !G.extra.replay) { st.days = st.days || {}; if (!st.days[G.extra.no]) st.days[G.extra.no] = { id: raw.id, score: sc, grid, win: won }; }
-      if (mode === "survivor") { const run = G.extra.run + (won ? 1 : 0); if (!st.survBest || run > st.survBest) st.survBest = run; }
-    });
+    const no = G.no;
+    persist({ done: true });
+    save((st) => { st.days = st.days || {}; if (!st.days[no]) st.days[no] = { id: raw.id, score: sc, grid, win: won }; });
     const you = s.meth === "Decision" ? (draw ? `Draw (${s.cards})` : `${won ? k.P.name : k.O.name} by ${s.det.toLowerCase()} decision (${s.cards})`)
       : `${won ? k.P.name : k.O.name} by ${s.meth} (${s.det.toLowerCase()}), R${s.er} ${clock(s.et)}`;
     const verdict = won ? "History rewritten" : draw ? "A draw. History bent" : "History repeats";
@@ -2442,18 +2455,17 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     const rowsByRound = [];
     let cur = null;
     G.decisions.forEach((d) => { if (d.r !== cur) { rowsByRound.push(""); cur = d.r; } rowsByRound[rowsByRound.length - 1] += SQ[d.grade]; });
-    const share = [`Rewrite History${mode === "daily" ? " No. " + G.extra.no : ""} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
+    const share = [`Rewrite History No. ${no} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
       ...rowsByRound, `Score ${sc} · ${won ? "History rewritten ✅" : draw ? "Draw" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n");
     G.share = share;
     const counts = { G: 0, Y: 0, O: 0, R: 0 }; for (const g of grid) counts[g]++;
     const chart = (() => {
-      const v = G.wc, w = 300, h = 80; if (v.length < 2) return "";
+      const v = [...G.wc, s.win], w = 300, h = 80; if (v.length < 2) return "";
       const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(4 + (1 - x) * (h - 8)).toFixed(1)}`).join(" ");
       return `<svg class="rh-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Win chance after each call">
         <line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" class="mid"></line><polyline points="${pts}" vector-effect="non-scaling-stroke"></polyline></svg>
         <div class="rh-chart-ax mono"><span>start ${pct(v[0])}</span><span>50%</span><span>end ${pct(v[v.length - 1])}</span></div>`;
     })();
-    const left = localMidnight(new Date()) + dayMs - Date.now();
     app.innerHTML = `
       <section class="rh-end ${won ? "is-won" : draw ? "is-draw" : "is-lost"}">
         <div class="rh-eyebrow">${esc(modeTag())}</div>
@@ -2465,12 +2477,9 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
         <div class="rh-counts mono">✓ ${counts.G} · ≈ ${counts.Y} · ! ${counts.O} · ✗ ${counts.R}${G.simmed ? " · rest played out" : ""}</div>` : ""}
         <div class="rh-row">
           <button class="rh-go" data-act="share">Share</button>
-          ${mode === "survivor" && won ? `<button class="rh-go" data-act="survivor-next">Next fight</button>` : ""}
-          ${mode === "survivor" && !won ? `<button class="rh-ghost" data-act="survivor">New run</button>` : ""}
           <button class="rh-ghost" data-act="home">Home</button>
         </div>
-        ${mode === "survivor" ? `<p class="rh-note">${won ? `Run: ${G.extra.run + 1} straight.` : `Run over after ${G.extra.run} win${G.extra.run === 1 ? "" : "s"}.`}</p>` : ""}
-        ${mode === "daily" ? `<p class="rh-note">Next fight in ${Math.floor(left / 3600000)}h ${Math.floor(left / 60000) % 60}m</p>` : ""}
+        <div class="rh-next"><span class="rh-label">Next fight in</span><b class="display" id="rh-count">${countdown()}</b></div>
         <h3 class="rh-h">Win chance, call by call</h3>${chart}
         <details class="rh-tape-wrap" open><summary>Your fight vs the real one</summary>
           <table class="rh-real mono"><tr><th>Round</th><th>Yours (sig. strikes)</th><th>Real</th></tr>
@@ -2493,47 +2502,39 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
   }
 
-  function randomSpot(exclude, titleOnly) {
-    const pool = SPOTS.filter((s) => !exclude.has(s.id) && (!titleOnly || /Title/.test(s.wc)));
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
   // ---------- events ----------
   app.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act, no = todayNo();
     if (act === "home") return home();
     if (act === "how") return howTo();
-    if (act === "daily") return startSpot(dailySpot(no), "daily", { no });
-    if (act === "replay") return startSpot(dailySpot(no), "daily", { no, replay: true });
+    if (act === "daily") return startDaily();
     if (act === "share-today") {
       const d = (load().days || {})[no], raw = dailySpot(no);
       return doShare([`Rewrite History No. ${no} 🥊`, `${raw.p.n.split(" ").pop()} vs ${raw.o.n.split(" ").pop()} · ${raw.ev} ${raw.d.slice(0, 4)}`,
         d.grid.split("").map((g) => SQ[g]).join(""), `Score ${d.score} · ${d.win ? "History rewritten ✅" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n"));
     }
-    if (act === "classics") return classics();
-    if (act === "spot") return startSpot(BY_ID[b.dataset.id], "classic");
-    if (act === "practice") return startSpot(randomSpot(new Set([META.schedule[no - 1]])), "practice");
-    if (act === "survivor") return startSpot(randomSpot(new Set(), true), "survivor", { run: 0, seen: [] });
-    if (act === "survivor-next") {
-      const seen = new Set([...(G.extra.seen || []), G.raw.id]);
-      return startSpot(randomSpot(seen, true), "survivor", { run: G.extra.run + 1, seen: [...seen] });
-    }
-    if (act === "begin") { fightScreen(); return app.scrollIntoView({ block: "start" }); }
+    if (act === "begin") { persist(); fightScreen(); return app.scrollIntoView({ block: "start" }); }
     if (act === "call") return call(+b.dataset.i);
-    if (act === "next-round") { G.between = false; G.last = null; return fightScreen(); }
+    if (act === "next-round") { G.between = false; G.last = null; persist(); return fightScreen(); }
     if (act === "sim-rest") return simRest();
-    if (act === "restart") { if (G) return startSpot(G.raw, G.mode, G.extra); return; }
     if (act === "share") return doShare(G.share);
   });
   document.addEventListener("keydown", (e) => {
     if (!G || G.busy || e.metaKey || e.ctrlKey || e.altKey || document.querySelector(".rh-modal")) return;
-    if (G.between && e.key === "Enter") { G.between = false; G.last = null; return fightScreen(); }
+    if (G.between && e.key === "Enter") { G.between = false; G.last = null; persist(); return fightScreen(); }
     const n = +e.key;
     if (n >= 1 && n <= 9 && !G.between && !G.s.over && document.querySelector(".rh-opts")) {
       if (n <= RH.optionCount(G.s)) { e.preventDefault(); call(n - 1); }
     }
   });
+
+  let shownDay = todayNo();
+  setInterval(() => {
+    const el = document.getElementById("rh-count");
+    if (el) el.textContent = countdown();
+    if (todayNo() !== shownDay) { shownDay = todayNo(); if (SPOTS && (!G || G.s.over)) home(); }
+  }, 20000);
 
   app.innerHTML = `<div class="rh-loading"><span class="rh-spin"></span> Loading fights…</div>`;
   fetch("spots.json").then((r) => r.json()).then((d) => {
