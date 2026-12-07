@@ -1,4 +1,4 @@
-/* Rewrite History -- a daily MMA corner game.
+/* Cornered (formerly Rewrite History) -- a daily MMA corner game.
 
    Each spot is a real moment from a real five-round UFC fight, played from
    the LOSER's corner: it starts at the bell of the round where history
@@ -985,7 +985,7 @@
     const rowsByRound = [];
     let cur = null;
     G.decisions.forEach((d) => { if (d.r !== cur) { rowsByRound.push(""); cur = d.r; } rowsByRound[rowsByRound.length - 1] += SQ[d.grade]; });
-    const share = [`Rewrite History No. ${no} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
+    const share = [`Cornered No. ${no} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
       ...rowsByRound, `Score ${sc} · ${won ? "History rewritten ✅" : draw ? "Draw" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n");
     G.share = share;
     const counts = { G: 0, Y: 0, O: 0, R: 0 }; for (const g of grid) counts[g]++;
@@ -1041,7 +1041,7 @@
     if (act === "daily") return startDaily();
     if (act === "share-today") {
       const d = (load().days || {})[no], raw = dailySpot(no);
-      return doShare([`Rewrite History No. ${no} 🥊`, `${raw.p.n.split(" ").pop()} vs ${raw.o.n.split(" ").pop()} · ${raw.ev} ${raw.d.slice(0, 4)}`,
+      return doShare([`Cornered No. ${no} 🥊`, `${raw.p.n.split(" ").pop()} vs ${raw.o.n.split(" ").pop()} · ${raw.ev} ${raw.d.slice(0, 4)}`,
         d.grid.split("").map((g) => SQ[g]).join(""), `Score ${d.score} · ${d.win ? "History rewritten ✅" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n"));
     }
     if (act === "begin") { persist(); fightScreen(); return app.scrollIntoView({ block: "start" }); }

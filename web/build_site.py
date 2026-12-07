@@ -1,4 +1,5 @@
 """Assemble the final self-contained website from the template + engine + model data + UI JS."""
+import json
 import re
 import shutil
 import sys
@@ -12,6 +13,7 @@ from src.build_seo_pages import ICON_LINKS, main as build_seo_pages  # noqa: E40
 def with_icons(html):
     """Add the favicon links (web/make_icons.py) right after the charset tag."""
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + ICON_LINKS, 1)
+
 
 
 template = (WEB_DIR / "site_template.html").read_text(encoding="utf-8")
@@ -36,6 +38,8 @@ out = out.replace("__PREDICTIONS_JS__", predictions_js)
 out = out.replace("__NEWS_RENDER_JS__", news_render_js)
 out = out.replace("__RESULTS_RENDER_JS__", results_render_js)
 out = out.replace("__UI_JS__", ui_js)
+# Home page's daily game banner numbers days from the game's start date.
+out = out.replace("__RH_DAILY_START__", json.loads((WEB_DIR / "games_data.json").read_text(encoding="utf-8"))["dailyStart"])
 out = with_icons(out)
 
 out_path = WEB_DIR / "site.html"

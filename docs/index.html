@@ -1152,6 +1152,29 @@
     .masthead { animation: none !important; }
   }
 
+
+  /* Daily game banner (Cornered) -- sits under the nav, scrolls away with
+     the page (not sticky). The CTA line reads the game's own localStorage
+     ("rh2") so it says Play / Finish / Done for today. */
+  .daily-game {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.35rem 1.1rem;
+    margin: 0 auto 1.5rem; padding: 0.85rem 1.1rem; max-width: 1180px;
+    background: linear-gradient(100deg, var(--red-wash), var(--canvas-raised) 55%);
+    border: 1px solid var(--canvas-line); border-left: 3px solid var(--red);
+    color: var(--ink); text-decoration: none;
+  }
+  .daily-game:hover, .daily-game:focus-visible { border-color: var(--gold); border-left-color: var(--red); outline: none; }
+  .dg-name { font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+  .dg-name span { color: var(--red); }
+  .dg-tag { display: block; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+  .dg-pitch { color: var(--ink-dim); font-size: 0.9rem; line-height: 1.45; }
+  .dg-cta { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; text-align: right; }
+  .dg-cta small { display: block; color: var(--ink-dim); letter-spacing: 0.04em; text-transform: none; font-size: 0.72rem; margin-top: 0.15rem; }
+  @media (max-width: 640px) {
+    .daily-game { grid-template-columns: 1fr; }
+    .dg-cta { text-align: left; }
+  }
+
   /* Sticky section nav -- added so the page reads as distinct "rooms" you
      can jump between and always know which one you're in, rather than one
      long undifferentiated scroll. Each link's active/hover color is tied to
@@ -1264,6 +1287,15 @@
     <a href="predict.html">Fantasy Matchup</a>
     <a href="games/">Games</a>
   </nav>
+
+  <a class="daily-game" href="games/rewrite-history/" id="daily-game">
+    <div>
+      <span class="dg-tag">Daily game</span>
+      <span class="dg-name display">Corner<span>ed</span></span>
+    </div>
+    <span class="dg-pitch">You're in the losing corner of a real UFC fight. Read the other guy, make the calls, rewrite history. One fight a day.</span>
+    <span class="dg-cta" id="dg-cta">Play today's fight &rarr;</span>
+  </a>
 
   <div class="layout">
   <div class="main-col">
@@ -3957,6 +3989,30 @@ const MODEL_DATA = {"total_fights":8871,"win_model":{"features":["elo_diff","hei
   setupScrollspy();
 })();
 
+</script>
+<script>
+  // Daily game banner: same day numbering as web/rewrite_history.js.
+  (function () {
+    const el = document.getElementById("dg-cta");
+    if (!el) return;
+    const [y, m, d] = "2026-12-07".split("-").map(Number);
+    const mid = (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+    const no = Math.round((mid(new Date()) - new Date(y, m - 1, d).getTime()) / 86400000) + 1;
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem("rh2")) || {}; } catch (e) { /* storage blocked */ }
+    const days = st.days || {};
+    let streak = 0, k = days[no] ? no : no - 1;
+    while (days[k]) { streak++; k--; }
+    const streakTxt = streak >= 2 ? ` · ${streak}-day streak` : "";
+    if (days[no]) {
+      const left = mid(new Date()) + 86400000 - Date.now(), h = Math.floor(left / 3600000), mn = Math.floor(left / 60000) % 60;
+      el.innerHTML = `No. ${no} done &#10003;<small>Score ${days[no].score}${streakTxt} · next fight in ${h}h ${mn}m</small>`;
+    } else if (st.cur && st.cur.no === no && st.cur.begun) {
+      el.innerHTML = `Finish No. ${no} &rarr;<small>Your fight is waiting${streakTxt}</small>`;
+    } else {
+      el.innerHTML = `Play No. ${no} &rarr;${streakTxt ? `<small>${streakTxt.slice(3)}</small>` : ""}`;
+    }
+  })();
 </script>
 </body>
 </html>

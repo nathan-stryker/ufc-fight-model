@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rewrite History: Daily UFC Corner Game | Call the Card</title>
+<title>Cornered: Daily UFC Corner Game | Call the Card</title>
 <meta name="description" content="A new real UFC moment every day. Take the losing corner, read the opponent's look every 30 seconds and make the call. Every call is graded against the best one.">
 <link rel="canonical" href="https://callthecard.com/games/rewrite-history/">
 <style>
@@ -1145,6 +1145,29 @@
     .masthead { animation: none !important; }
   }
 
+
+  /* Daily game banner (Cornered) -- sits under the nav, scrolls away with
+     the page (not sticky). The CTA line reads the game's own localStorage
+     ("rh2") so it says Play / Finish / Done for today. */
+  .daily-game {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.35rem 1.1rem;
+    margin: 0 auto 1.5rem; padding: 0.85rem 1.1rem; max-width: 1180px;
+    background: linear-gradient(100deg, var(--red-wash), var(--canvas-raised) 55%);
+    border: 1px solid var(--canvas-line); border-left: 3px solid var(--red);
+    color: var(--ink); text-decoration: none;
+  }
+  .daily-game:hover, .daily-game:focus-visible { border-color: var(--gold); border-left-color: var(--red); outline: none; }
+  .dg-name { font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+  .dg-name span { color: var(--red); }
+  .dg-tag { display: block; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+  .dg-pitch { color: var(--ink-dim); font-size: 0.9rem; line-height: 1.45; }
+  .dg-cta { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; text-align: right; }
+  .dg-cta small { display: block; color: var(--ink-dim); letter-spacing: 0.04em; text-transform: none; font-size: 0.72rem; margin-top: 0.15rem; }
+  @media (max-width: 640px) {
+    .daily-game { grid-template-columns: 1fr; }
+    .dg-cta { text-align: left; }
+  }
+
   /* Sticky section nav -- added so the page reads as distinct "rooms" you
      can jump between and always know which one you're in, rather than one
      long undifferentiated scroll. Each link's active/hover color is tied to
@@ -1455,7 +1478,7 @@
 
   <div class="rh-head">
     <div class="fc-eyebrow"><a href="/games/" style="color:inherit;text-decoration:none">Games</a></div>
-    <h2 class="display">Rewrite <span>History</span></h2>
+    <h2 class="display">Corner<span>ed</span></h2>
   </div>
 
   <main id="rh-app"></main>
@@ -1468,7 +1491,7 @@
 window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b302e12550278ffd","9a6a6716cdfadc98","f70c817388602681","9f60dd19c5705d45","4ace70bff9debdfb","04f32bb0c0d3a8cc","812ff38f0ed409ca","fc29884851f9cebb","3eea92e7f26fb05b","a69afe4a88c0ca12","bec3154a11df3299","edcb573f1462846e","18f1b88d8977c216","fccedc456048216b","e06ff3d3f1c0ab69","2ae8623ef4156105","8f4a445ccb548f15","1d7015553debd1c8","7606f6b6c19f2d73","834968d130e1f0e9","eaa63c8fb9379426","ea8eaf881d38713e","6f21a27075f0695c","03c2a836d033be8f","10cca6f437922b6c","9c3c0818f0c32768","6d8da45352344964","bf732e22055e8634","0b633295d9e017a3","43b494c32b7f18cb","09a2909e1848be52","ce1388d6c7651d2e","2556b7520536ce1d","78294f5d5e0f2b13","6921344f8e706d0f","cf0a6466b762c668","d0e4876ab954d27d","256894b49303537b","8f301d4eb8e97449","59eea37af7efb06c","83526f699d25e4e4","1572dbb2433d2201","fd76b75c28dc247a","89cc8f4a69e9ea0e","b4a2fc934d4660ff","53a736ebc356cc4a","40dbe22895f98978","bca5d01f8775f852","25e6b11e1cf45b83","a8511df8285f5c91","dc38c78358e053c3","31b3ae9352d9389b","9f96d11017f9c824","9afcb091777f6a83","ae674ec42bd0a979","16a0352f3e19b931","60c62fb7bd17a8b3","e9700d51ec2b940b","8af511cc6e6a9678","9bfda7c26578aaac","1c45d0feab67364f","72e1b3e1224f5314","bd52e19f2fbefdde","4e77cc2c8d604241","5a1ce88ec1f75160","7401d0f8ededa102","0e94e0a8c2130cea","252074c8554bf30d","3278e45b30f7dd33","d13849f49f99bf01","b873c116e39c9920","ec916b9f67175633","9d61012a6020516e","14e53999507c76a7","85b5d59f8eea976a","b1eff235241e719b","44fc830a664ed611","4960379abe6ed525","e6663b2c16df6191","3d38022fdcb3b5c9","a38ec65ac140fcf8","dc0ab34f1952cb48","01a4827b3596d111","7cfc8649d07b704c","fc6d1396755692b4","9c884cbc3791bf60","daef1691c7d6b1e4","a158e4ff7ea93d43","fe143cb868adfded","7099374e91f9283b","654127f5b9140be2","3f419fce8ba8aa0e","2f1f16c86a8cc6e2","2f379b530fefb7ea","002cb1bb411c5f60","b35e47f2f58ef026","e761c5009c09b295","dffef4343e822399","c93eebe24aa0299d","dfc8c5161ea0ccb5","12cedec11b37ddc0","2f22e38844aa7d96","9b9591a4f7febe32","e60e53bdc614a0af","3c098e2946b4c824","919fb76d2f3e5827","93f1b09aa792405e","c67e5fec8e1876f0","523815acf1bb2420","e5e3c3a055df3016","fa4b3f5ce8055921","0462bcc27498f7c4","1d68bb733de24b06","970c2beda72908c6","21d2958e13389511","6cd107e2f5886b25","c9d3ccbfef600989","933660cfab154f1a","94b1596c6ff9a25d","cfa9bc77c803956e"],"count":791,"classics":["08af25ef4252b138","b302e12550278ffd","9a6a6716cdfadc98","f70c817388602681","9f60dd19c5705d45","4ace70bff9debdfb","04f32bb0c0d3a8cc","812ff38f0ed409ca","fc29884851f9cebb","3eea92e7f26fb05b","a69afe4a88c0ca12","bec3154a11df3299","edcb573f1462846e"]};
 </script>
 <script>
-/* Rewrite History -- a daily MMA corner game.
+/* Cornered (formerly Rewrite History) -- a daily MMA corner game.
 
    Each spot is a real moment from a real five-round UFC fight, played from
    the LOSER's corner: it starts at the bell of the round where history
@@ -2455,7 +2478,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     const rowsByRound = [];
     let cur = null;
     G.decisions.forEach((d) => { if (d.r !== cur) { rowsByRound.push(""); cur = d.r; } rowsByRound[rowsByRound.length - 1] += SQ[d.grade]; });
-    const share = [`Rewrite History No. ${no} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
+    const share = [`Cornered No. ${no} 🥊`, `${k.P.last} vs ${k.O.last} · ${raw.ev} ${raw.d.slice(0, 4)}`,
       ...rowsByRound, `Score ${sc} · ${won ? "History rewritten ✅" : draw ? "Draw" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n");
     G.share = share;
     const counts = { G: 0, Y: 0, O: 0, R: 0 }; for (const g of grid) counts[g]++;
@@ -2511,7 +2534,7 @@ window.GAMES_DATA = {"dailyStart":"2026-12-07","schedule":["08af25ef4252b138","b
     if (act === "daily") return startDaily();
     if (act === "share-today") {
       const d = (load().days || {})[no], raw = dailySpot(no);
-      return doShare([`Rewrite History No. ${no} 🥊`, `${raw.p.n.split(" ").pop()} vs ${raw.o.n.split(" ").pop()} · ${raw.ev} ${raw.d.slice(0, 4)}`,
+      return doShare([`Cornered No. ${no} 🥊`, `${raw.p.n.split(" ").pop()} vs ${raw.o.n.split(" ").pop()} · ${raw.ev} ${raw.d.slice(0, 4)}`,
         d.grid.split("").map((g) => SQ[g]).join(""), `Score ${d.score} · ${d.win ? "History rewritten ✅" : "History repeats ❌"}`, "callthecard.com/games/rewrite-history/"].join("\n"));
     }
     if (act === "begin") { persist(); fightScreen(); return app.scrollIntoView({ block: "start" }); }
