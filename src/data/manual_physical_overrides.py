@@ -129,6 +129,13 @@ MANUAL = {
     "Abdul Hussein": {"reach_in": 67.0},
     "Luke Riley": {"stance": "Orthodox"},
     "Anvarbek Daniyalbekov": {"reach_in": 72.8, "stance": "Orthodox"},  # user-supplied 2026-11-30
+    # UFC 335 debut: UFCStats has no DOB; Sherdog (his own page) 2001-10-15, and
+    # UFC.com's age 24 agrees (2026-12-07).
+    "Quentin Pasley": {"dob": "2001-10-15", "stance": "Orthodox"},
+    # UFC 335 audit, user-supplied (2026-12-07): no outside source had these.
+    "Roque Conceicao": {"height_in": 65.0, "reach_in": 68.0},
+    "Nilson Rojas": {"reach_in": 63.0, "stance": "Orthodox"},
+    "Ethyn Ewing": {"stance": "Orthodox"},
 }
 
 
@@ -167,6 +174,8 @@ REPLACE = {
     "Marco Tulio": {"dob": "1994-08-30"},
     # Ours 1992-11-03 vs Sherdog 1992-10-03 -- user chose Sherdog (2026-11-23).
     "Mateusz Rebecki": {"dob": "1992-10-03"},
+    # UFC 335 audit: UFCStats 6'0"/75" vs UFC.com 6'1"/78" -- user chose UFC.com (2026-12-07).
+    "Chris Ewert": {"height_in": 73.0, "reach_in": 78.0},
 }
 
 

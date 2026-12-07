@@ -297,6 +297,12 @@ MANUAL = {
     "http://ufcstats.com/fighter-details/294aa73dbf37d281": ("Brazil", "BR", "https://www.sherdog.com/fighter/Bruno-Silva-118601"),
     # Ours Germany (Sherdog) vs UFC.com's card Türkiye -- user chose Türkiye (UFC Fight Night 295, 2026-11-23).
     "Islam Dulatov": ("Turkey", "TR"),
+    # UFC 335 debuts that Sherdog lists as "Christopher Ewert" and "Roque
+    # Conceicao Moreira Junior"; links from the event page (2026-12-07).
+    "Chris Ewert": ("Chile", "CL", "https://www.sherdog.com/fighter/Christopher-Ewert-419404"),
+    "Roque Conceicao": ("Brazil", "BR", "https://www.sherdog.com/fighter/Roque-Conceicao-Moreira-Junior-239909"),
+    # Ours New Zealand (Sherdog) vs UFC.com's card Australia -- user chose Australia (UFC 335, 2026-12-07).
+    "Junior Tafa": ("Australia", "AU"),
 }
 
 

@@ -78,6 +78,10 @@ MANUAL_SHERDOG_URLS = {
     # A different, Spanish Carlos Calderon matched by name; this is the one
     # booked on UFC Fight Night 293, link from its event page (2026-11-05).
     "carlos calderon": "https://www.sherdog.com/fighter/Carlos-Calderon-247279",
+    # Debuts listed under longer names on Sherdog; links from the UFC 335 event
+    # page, their bouts vs. Damian Pinas and Nilson Rojas (2026-12-07).
+    "chris ewert": "https://www.sherdog.com/fighter/Christopher-Ewert-419404",
+    "roque conceicao": "https://www.sherdog.com/fighter/Roque-Conceicao-Moreira-Junior-239909",
     # Sherdog lists her under her full given name; confirmed via matching
     # nickname "Queen Beast" (UFC Fight Night 283 card, 2026-08-01).
     "nina milosevic": "https://www.sherdog.com/fighter/Nina-Nikolija-Milosevic-399822",
