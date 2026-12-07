@@ -157,6 +157,7 @@ def page(title, description, canonical, body, og_image=None, jsonld=None):
     <a href="/news.html">News</a>
     <a href="/results.html">Last Week's Results</a>
     <a href="/predict.html">Fantasy Matchup</a>
+    <a href="/games/">Games</a>
   </nav>
   <main class="seo-main">
 {body}
@@ -777,7 +778,8 @@ def build_index_and_sitemap():
         "Every UFC card we've called: fight-by-fight predictions, win odds and how the model did.",
         f"{SITE}/events/", body), encoding="utf-8")
     today = date.today().isoformat()
-    urls = [(f"{SITE}/", today), (f"{SITE}/results.html", today), (f"{SITE}/predict.html", today), (f"{SITE}/events/", today)]
+    urls = [(f"{SITE}/", today), (f"{SITE}/results.html", today), (f"{SITE}/predict.html", today), (f"{SITE}/events/", today),
+            (f"{SITE}/games/", today), (f"{SITE}/games/rewrite-history/", today)]
     for m in events:
         urls.append((f"{SITE}/events/{m['slug']}/", m["updated"]))
         for fdir in sorted((DOCS / "events" / m["slug"]).iterdir()):

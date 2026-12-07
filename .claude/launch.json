@@ -4,8 +4,26 @@
     {
       "name": "ufc-site",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8731", "--directory", "web"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8731",
+        "--directory",
+        "web"
+      ],
       "port": 8731
+    },
+    {
+      "name": "ufc-docs",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8732",
+        "--directory",
+        "docs"
+      ],
+      "port": 8732
     }
   ]
 }

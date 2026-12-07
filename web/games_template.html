@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFC Games | Call the Card</title>
+<meta name="description" content="MMA games built on real fight data. Step into the losing corner of famous UFC fights and try to rewrite history.">
+<link rel="canonical" href="https://callthecard.com/games/">
+__SHARED_STYLE__
+<style>
+  .gm-list { display: grid; gap: 0.6rem; max-width: 760px; margin: 0 auto; }
+  .gm-card { display: block; background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 1rem 1.1rem; color: var(--ink); text-decoration: none; }
+  a.gm-card:hover, a.gm-card:focus-visible { border-color: var(--gold); outline: none; }
+  .gm-card h3 { font-size: 1.4rem; margin: 0.15rem 0 0.35rem; }
+  .gm-card h3 span { color: var(--red); }
+  .gm-card p { margin: 0; color: var(--ink-dim); line-height: 1.5; font-size: 0.92rem; }
+  .gm-cta { display: inline-block; margin-top: 0.6rem; color: var(--gold); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .gm-soon { opacity: 0.6; border-style: dashed; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <h1 class="logo-mark display" aria-label="Call the Card">
+      <span class="logo-call" aria-hidden="true">Call</span>
+      <span class="logo-the" aria-hidden="true">T<br>h<br>e</span>
+      <span class="logo-card" aria-hidden="true">Card</span>
+    </h1>
+    <div class="masthead-rule"></div>
+  </header>
+
+  __SITE_NAV__
+
+  <div class="fc-header">
+    <div class="fc-eyebrow">Games</div>
+    <h2 class="fc-event-name display">Play the fight game</h2>
+  </div>
+
+  <div class="gm-list">
+    <a class="gm-card" href="/games/rewrite-history/">
+      <div class="fc-eyebrow">__SCENARIO_COUNT__ famous fights</div>
+      <h3 class="display">Rewrite <span>History</span></h3>
+      <p>Take the losing corner of a fight everyone remembers. Rousey against Holm, Aldo against McGregor, Silva against Weidman. Call every exchange and try to change the result.</p>
+      <span class="gm-cta">Play &rarr;</span>
+    </a>
+    <div class="gm-card gm-soon">
+      <div class="fc-eyebrow">Coming soon</div>
+      <h3 class="display">More games</h3>
+      <p>More ways to play with real fight data are on the way.</p>
+    </div>
+  </div>
+
+  <footer class="disclaimer">Games on Call the Card use real UFC statistics; the fights themselves are simulated.</footer>
+</div>
+</body>
+</html>

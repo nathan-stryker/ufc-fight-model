@@ -132,3 +132,33 @@ print(f"wrote {predict_docs_path} (GitHub Pages copy)")
 # Static, search-indexable fight/event pages + sitemap (src/build_seo_pages.py),
 # rebuilt every time the site is -- including the weekly scheduled refresh.
 build_seo_pages()
+
+# Games (/games/ hub + /games/rewrite-history/). Scenario data comes from
+# src/build_games_data.py (rebuilt here so new fights stay in sync); pages
+# live one folder down, so their nav uses root-absolute links.
+import subprocess  # noqa: E402
+
+subprocess.run([sys.executable, "-m", "src.build_games_data"], cwd=WEB_DIR.parent, check=True)
+games_data_json = (WEB_DIR / "games_data.json").read_text(encoding="utf-8")
+GAMES_NAV = """<nav class="site-nav" id="site-nav">
+    <a href="/#fight-card">This Week's Card</a>
+    <a href="/news.html">News</a>
+    <a href="/results.html">Last Week's Results</a>
+    <a href="/predict.html">Fantasy Matchup</a>
+    <a href="/games/" class="active" data-nav="games">Games</a>
+  </nav>"""
+import json as _json  # noqa: E402
+
+n_scenarios = len(_json.loads(games_data_json)["scenarios"])
+games_hub = (WEB_DIR / "games_template.html").read_text(encoding="utf-8")
+games_hub = games_hub.replace("__SHARED_STYLE__", shared_style).replace("__SITE_NAV__", GAMES_NAV)
+games_hub = with_icons(games_hub.replace("__SCENARIO_COUNT__", str(n_scenarios)))
+rh_page = (WEB_DIR / "rewrite_history_template.html").read_text(encoding="utf-8")
+rh_page = rh_page.replace("__SHARED_STYLE__", shared_style).replace("__SITE_NAV__", GAMES_NAV)
+rh_page = rh_page.replace("__GAMES_DATA__", f"window.GAMES_DATA = {games_data_json};")
+rh_page = with_icons(rh_page.replace("__REWRITE_HISTORY_JS__", (WEB_DIR / "rewrite_history.js").read_text(encoding="utf-8")))
+for rel, html in (("games/index.html", games_hub), ("games/rewrite-history/index.html", rh_page)):
+    path = docs_dir / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html, encoding="utf-8")
+    print(f"wrote {path} ({path.stat().st_size / 1e3:.0f} KB)")
