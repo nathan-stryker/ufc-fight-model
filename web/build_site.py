@@ -133,9 +133,11 @@ print(f"wrote {predict_docs_path} (GitHub Pages copy)")
 # rebuilt every time the site is -- including the weekly scheduled refresh.
 build_seo_pages()
 
-# Games (/games/ hub + /games/rewrite-history/). Scenario data comes from
-# src/build_games_data.py (rebuilt here so new fights stay in sync); pages
-# live one folder down, so their nav uses root-absolute links.
+# Games (/games/ hub + /games/rewrite-history/). Spot data comes from
+# src/build_games_data.py (rebuilt here so new fights join the pool; it
+# writes docs/games/rewrite-history/spots.json, which the game fetches, and
+# the small inline meta read below); pages live one folder down, so their
+# nav uses root-absolute links.
 import subprocess  # noqa: E402
 
 subprocess.run([sys.executable, "-m", "src.build_games_data"], cwd=WEB_DIR.parent, check=True)
@@ -149,7 +151,7 @@ GAMES_NAV = """<nav class="site-nav" id="site-nav">
   </nav>"""
 import json as _json  # noqa: E402
 
-n_scenarios = len(_json.loads(games_data_json)["scenarios"])
+n_scenarios = _json.loads(games_data_json)["count"]
 games_hub = (WEB_DIR / "games_template.html").read_text(encoding="utf-8")
 games_hub = games_hub.replace("__SHARED_STYLE__", shared_style).replace("__SITE_NAV__", GAMES_NAV)
 games_hub = with_icons(games_hub.replace("__SCENARIO_COUNT__", str(n_scenarios)))

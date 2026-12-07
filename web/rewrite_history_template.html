@@ -3,105 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rewrite History: Change the Result of Famous UFC Fights | Call the Card</title>
-<meta name="description" content="Take the losing corner of a famous UFC fight and call every exchange. Both fighters use the stats they carried into that night. Can you change the result?">
+<title>Rewrite History: Daily UFC Corner Game | Call the Card</title>
+<meta name="description" content="A new real UFC moment every day. Take the losing corner, read the opponent's look every 30 seconds and make the call. Every call is graded against the best one.">
 <link rel="canonical" href="https://callthecard.com/games/rewrite-history/">
 __SHARED_STYLE__
 <style>
-  #rh-app, .rh-head { max-width: 760px; margin-left: auto; margin-right: auto; }
-  .rh-head { text-align: center; margin-bottom: 1.25rem; }
-  .rh-head h2 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0.1rem 0 0; line-height: 1; }
+  #rh-app, .rh-head { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #rh-app { scroll-margin-top: 105px; }
+  .rh-head { text-align: center; margin-bottom: 1rem; }
+  .rh-head h2 { font-size: clamp(1.6rem, 6vw, 2.3rem); margin: 0.1rem 0 0; line-height: 1; }
   .rh-head h2 span { color: var(--red); }
-  .rh-intro { text-align: center; color: var(--ink-dim); font-size: 0.95rem; line-height: 1.5; margin: 0 auto 1.25rem; max-width: 34rem; }
-  .rh-intro p { margin: 0 0 0.6rem; }
-  .rh-progress { color: var(--gold); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .rh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.5rem; }
-  .rh-card { text-align: left; background: var(--canvas-raised); border: 1px solid var(--canvas-line); color: var(--ink);
-    padding: 0.75rem 0.9rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.3rem; font: inherit; }
-  .rh-card:hover, .rh-card:focus-visible { border-color: var(--gold); outline: none; }
-  .rh-card-top { font-size: 0.68rem; color: var(--ink-dim); letter-spacing: 0.06em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 0.5rem; }
-  .rh-card-names { font-size: 1.05rem; line-height: 1.1; }
-  .rh-card-names em, .rh-title em { font-style: normal; color: var(--ink-dim); font-size: 0.7em; padding: 0 0.15em; }
-  .rh-card-hist { font-size: 0.78rem; color: var(--ink-dim); line-height: 1.35; }
-  .rh-badge { color: var(--gold); }
-  .rh-card.is-rewritten { border-color: var(--green); }
-  .rh-card.is-rewritten .rh-badge { color: var(--green); }
-
-  .rh-back, .rh-ghost { background: none; border: 1px solid var(--canvas-line); color: var(--ink-dim); font: inherit; font-size: 0.75rem;
-    letter-spacing: 0.06em; text-transform: uppercase; padding: 0.45rem 0.8rem; cursor: pointer; }
-  .rh-back:hover, .rh-ghost:hover { color: var(--ink); border-color: var(--ink-dim); }
-  .rh-go { background: var(--red); border: 0; color: #fff; font: inherit; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    font-size: 0.85rem; padding: 0.75rem 1.4rem; cursor: pointer; }
-  .rh-go:hover { filter: brightness(1.1); }
-  .rh-brief { text-align: center; margin-top: 1rem; }
-  .rh-title { font-size: clamp(1.4rem, 5vw, 2rem); margin: 0.25rem 0 0.75rem; line-height: 1.05; }
+  .rh-eyebrow, .rh-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+  .rh-label { display: block; margin-bottom: 0.15rem; }
   .rh-you { color: var(--red); }
   .rh-them { color: var(--blue); }
-  .rh-label { display: block; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 0.2rem; }
-  .rh-history { background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 0.6rem 0.9rem; display: inline-block; font-size: 0.9rem; }
-  .rh-story { color: var(--ink); line-height: 1.55; max-width: 34rem; margin: 1rem auto; }
-  .rh-tape { width: 100%; max-width: 30rem; margin: 0 auto; border-collapse: collapse; font-size: 0.82rem; }
-  .rh-tape td, .rh-tape th { padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--canvas-line); }
-  .rh-tape th { font-family: "Barlow", sans-serif; font-weight: 400; color: var(--ink-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
-  .rh-tape td:first-child { text-align: right; width: 28%; }
-  .rh-tape td:last-child { text-align: left; width: 28%; }
+  .rh-dim { color: var(--ink-dim); }
+  .rh-loading, .rh-snap { display: flex; align-items: center; justify-content: center; gap: 0.6rem; color: var(--ink-dim); padding: 2rem 0; font-size: 0.9rem; }
+  .rh-snap { padding: 0.9rem 0; justify-content: flex-start; }
+  .rh-spin { width: 1rem; height: 1rem; border: 2px solid var(--canvas-line); border-top-color: var(--gold); border-radius: 50%; animation: rhSpin 700ms linear infinite; }
+  @keyframes rhSpin { to { transform: rotate(360deg); } }
+
+  /* buttons */
+  .rh-go { background: var(--red); border: 0; color: #fff; font: inherit; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    font-size: 0.9rem; padding: 0.8rem 1.4rem; cursor: pointer; }
+  .rh-go:hover { filter: brightness(1.1); }
+  .rh-wide { display: block; width: 100%; margin: 1rem 0 0.5rem; font-size: 1.05rem; padding: 0.95rem; }
+  .rh-ghost, .rh-back { background: none; border: 1px solid var(--canvas-line); color: var(--ink-dim); font: inherit; font-size: 0.78rem;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 0.6rem 1rem; cursor: pointer; }
+  .rh-ghost:hover, .rh-back:hover { color: var(--ink); border-color: var(--ink-dim); }
+  .rh-back { padding: 0.4rem 0.75rem; font-size: 0.7rem; margin-bottom: 0.75rem; }
+  .rh-link { background: none; border: 0; color: var(--ink-dim); font: inherit; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; padding: 0.4rem 0; }
+  .rh-link:hover { color: var(--ink); }
+  .rh-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.75rem 0; }
+  .rh-foot { justify-content: space-between; margin-top: 1rem; }
+
+  /* home + intro */
+  .rh-today, .rh-intro { text-align: center; background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 1.2rem 1rem 0.9rem; }
+  .rh-kind { color: var(--gold); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.6rem; }
+  .rh-big { font-size: clamp(2rem, 9vw, 3rem); line-height: 1; margin: 0.15rem 0 0.2rem; text-transform: uppercase; }
+  .rh-sub { color: var(--ink-dim); font-size: 0.85rem; letter-spacing: 0.04em; }
+  .rh-you-are { margin: 0.9rem 0 0.2rem; line-height: 1.5; }
+  .rh-you-are .mono { color: var(--ink-dim); font-size: 0.72rem; }
+  .rh-note { color: var(--ink-dim); font-size: 0.8rem; text-align: center; margin: 0.5rem 0; }
+  .rh-story { line-height: 1.55; margin: 0.9rem auto; max-width: 30rem; }
+  .rh-hist { display: inline-block; background: var(--canvas); border: 1px solid var(--canvas-line); padding: 0.45rem 0.8rem; font-size: 0.85rem; }
+  .rh-prior { display: flex; gap: 0.35rem; justify-content: center; flex-wrap: wrap; margin: 0.6rem 0 0; }
+  .rh-prior span { border: 1px solid var(--canvas-line); padding: 0.25rem 0.5rem; font-size: 0.78rem; display: flex; flex-direction: column; align-items: center; }
+  .rh-prior span.is-won { border-color: var(--red); }
+  .rh-prior span.is-lost { border-color: var(--blue); }
+  .rh-prior small { color: var(--ink-dim); font-size: 0.65rem; }
+  .rh-wc0 { margin-top: 0.9rem; color: var(--ink-dim); font-size: 0.85rem; }
+  .rh-wc0 b { color: var(--ink); font-size: 1.1rem; }
+  .rh-done { margin: 1rem 0 0.25rem; }
+  .rh-grid-sm { font-size: 1.1rem; letter-spacing: 0.05em; margin-top: 0.3rem; word-break: break-all; }
+  .rh-h { font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em; color: var(--ink-dim); margin: 1.4rem 0 0.5rem; font-weight: 600; }
+  .rh-modes { display: grid; gap: 0.45rem; }
+  .rh-mode, .rh-item { text-align: left; background: var(--canvas-raised); border: 1px solid var(--canvas-line); color: var(--ink); font: inherit; padding: 0.75rem 0.9rem;
+    cursor: pointer; display: flex; flex-direction: column; gap: 0.15rem; }
+  .rh-mode:hover, .rh-item:hover, .rh-mode:focus-visible, .rh-item:focus-visible { border-color: var(--gold); outline: none; }
+  .rh-mode b { font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 1rem; letter-spacing: 0.04em; }
+  .rh-mode span { color: var(--ink-dim); font-size: 0.82rem; }
+  .rh-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+  .rh-wk { border: 1px solid var(--canvas-line); text-align: center; padding: 0.35rem 0; display: flex; flex-direction: column; font-size: 0.7rem; color: var(--ink-dim); }
+  .rh-wk b { color: var(--ink); font-size: 0.95rem; min-height: 1.2em; }
+  .rh-wk.is-today { border-color: var(--gold); }
+  .rh-statline { text-align: center; color: var(--ink-dim); font-size: 0.75rem; margin: 0.6rem 0 0; }
+  .rh-list { display: grid; gap: 0.45rem; }
+  .rh-item-top { font-size: 0.66rem; color: var(--ink-dim); letter-spacing: 0.06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .rh-item-top span { color: var(--gold); }
+  .rh-item.is-won { border-color: var(--green); }
+  .rh-item.is-won .rh-item-top span { color: var(--green); }
+  .rh-item-names { font-size: 1.05rem; }
+  .rh-item-names em { font-style: normal; color: var(--ink-dim); font-size: 0.7em; }
+  .rh-item-hist { font-size: 0.78rem; color: var(--ink-dim); }
+
+  /* tale of the tape */
+  .rh-tape-wrap { text-align: left; border-top: 1px solid var(--canvas-line); margin-top: 1rem; padding-top: 0.5rem; }
+  .rh-tape-wrap summary, .rh-pbp summary { cursor: pointer; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim); padding: 0.3rem 0; }
+  .rh-tape { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.4rem; }
+  .rh-tape td, .rh-tape th { padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--canvas-line); text-align: center; }
+  .rh-tape th { font-family: "Barlow", sans-serif; font-weight: 400; color: var(--ink-dim); font-size: 0.72rem; text-transform: uppercase; }
   .rh-tape thead td { font-family: "Oswald", sans-serif; font-weight: 700; text-transform: uppercase; }
   .rh-tape .rh-up { color: var(--gold); font-weight: 700; }
-  .rh-note { color: var(--ink-dim); font-size: 0.75rem; margin: 0.75rem auto 1.25rem; max-width: 30rem; }
 
-  .rh-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: end; }
-  .rh-name { font-size: 1.15rem; margin-bottom: 0.3rem; }
+  /* scoreboard */
+  .rh-sb { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: end; background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 0.6rem 0.75rem; }
+  .rh-sb-name { font-family: "Oswald", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 1.05rem; line-height: 1.1; }
+  .rh-sb-name em { font-style: normal; font-size: 0.6rem; color: var(--ink-dim); letter-spacing: 0.1em; font-family: "Barlow", sans-serif; font-weight: 400; }
   .rh-right { text-align: right; }
-  .rh-bar { height: 0.55rem; background: var(--canvas-line); margin-bottom: 0.25rem; overflow: hidden; }
+  .rh-dots { display: flex; gap: 3px; margin: 0.25rem 0; }
+  .rh-right .rh-dots { flex-direction: row-reverse; }
+  .rh-dots i { width: 0.8rem; height: 0.3rem; background: var(--canvas-line); }
+  .rh-dots i.on-p { background: var(--red); }
+  .rh-dots i.on-o { background: var(--blue); }
+  .rh-bar { height: 0.45rem; background: var(--canvas-line); margin-top: 0.2rem; overflow: hidden; }
   .rh-right .rh-bar { transform: scaleX(-1); }
   .rh-bar span { display: block; height: 100%; transition: width 400ms ease; }
   .rh-bar.hp span { background: var(--red); }
   .rh-right .rh-bar.hp span { background: var(--blue); }
-  .rh-bar.gas { height: 0.3rem; }
+  .rh-bar.gas { height: 0.25rem; }
   .rh-bar.gas span { background: var(--gold); }
-  .rh-clock { text-align: center; padding-bottom: 0.2rem; }
-  .rh-rd { font-size: 0.7rem; color: var(--ink-dim); }
-  .rh-time { font-size: 1.5rem; font-weight: 700; }
-  .rh-legend { display: flex; justify-content: center; gap: 1rem; font-size: 0.62rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 0.15rem 0 0.9rem; }
-  .rh-pos { text-align: center; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
-  .rh-pos.is-alert { color: var(--red); font-weight: 700; animation: rhPulse 900ms ease-in-out infinite alternate; }
-  @keyframes rhPulse { from { opacity: 1; } to { opacity: 0.55; } }
-  .rh-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.4rem; margin-bottom: 1rem; }
-  .rh-opt { background: var(--canvas-raised); border: 1px solid var(--canvas-line); color: var(--ink); font: inherit; text-align: left;
-    padding: 0.6rem 0.75rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.15rem; }
-  .rh-opt:hover, .rh-opt:focus-visible { border-color: var(--red); outline: none; }
-  .rh-opt-name { font-family: "Oswald", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 0.95rem; }
-  .rh-opt-desc { font-size: 0.74rem; color: var(--ink-dim); line-height: 1.3; }
-  .rh-feed { border-top: 1px solid var(--canvas-line); max-height: 22rem; overflow-y: auto; }
-  .rh-line { padding: 0.4rem 0; border-bottom: 1px solid var(--canvas-line); font-size: 0.86rem; line-height: 1.4; }
-  .rh-line .mono { color: var(--ink-dim); font-size: 0.7rem; margin-right: 0.35rem; }
-  .rh-line.win { color: var(--green); font-weight: 600; }
-  .rh-line.loss { color: var(--red); font-weight: 600; }
-  .rh-line.bell { color: var(--gold); }
-  .rh-phase { border-bottom: 1px solid var(--canvas-line); padding: 0.25rem 0; }
-  .rh-phase .rh-line { border-bottom: 0; padding: 0.2rem 0; }
-  .rh-phase.is-new { animation: rhIn 350ms ease both; }
-  @keyframes rhIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .rh-sb-mid { text-align: center; }
+  .rh-sb-rd { font-size: 0.7rem; color: var(--ink-dim); }
+  .rh-sb-clock { font-size: 1.7rem; line-height: 1; }
+  .rh-legend { display: flex; justify-content: center; gap: 1rem; font-size: 0.6rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 0.3rem 0 0; }
 
-  .rh-between, .rh-result { text-align: center; padding: 1rem 0; }
-  .rh-between h3 { font-size: 1.3rem; margin: 0.3rem 0 0.5rem; }
-  .rh-cards { font-size: 0.8rem; color: var(--ink-dim); margin-bottom: 1rem; }
-  .rh-corner { font-style: italic; color: var(--ink); max-width: 30rem; margin: 0 auto 1.25rem; line-height: 1.5; }
-  .rh-verdict { font-size: clamp(1.8rem, 7vw, 2.8rem); margin: 0.2rem 0 0.4rem; line-height: 1; }
-  .rh-result.is-rewritten .rh-verdict { color: var(--green); }
-  .rh-result.is-closer .rh-verdict { color: var(--gold); }
-  .rh-result.is-repeated .rh-verdict { color: var(--red); }
-  .rh-sub { color: var(--ink-dim); margin: 0 0 1rem; }
-  .rh-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; text-align: left; margin-bottom: 1.25rem; }
-  .rh-compare > div { background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 0.7rem 0.85rem; font-size: 0.88rem; line-height: 1.4; }
-  .rh-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
-  .rh-real { text-align: left; border-top: 1px solid var(--canvas-line); padding: 0.6rem 0; }
-  .rh-real summary { cursor: pointer; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-dim); }
-  .rh-real table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.8rem; text-align: center; }
+  /* octagon */
+  .rh-stage { margin: 0.5rem 0; }
+  .rh-oct { display: block; width: 100%; max-height: 180px; }
+  .rh-oct-fence { fill: #1b1d22; stroke: var(--canvas-line); stroke-width: 2; }
+  .rh-oct-mat { fill: #2a2d33; stroke: #3a3e46; stroke-width: 1; }
+  .rh-oct-logo { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 18px; fill: rgba(255,255,255,0.035); text-anchor: middle; letter-spacing: 2px; }
+  .rh-oct-cap { font-family: "Barlow", sans-serif; font-size: 9px; letter-spacing: 2px; fill: var(--gold); text-anchor: middle; }
+  .rh-tok { transition: transform 500ms ease; }
+  .rh-tok circle { stroke: #fff; stroke-width: 2; }
+  .rh-tok-p circle { fill: var(--red); }
+  .rh-tok-o circle { fill: var(--blue); }
+  .rh-tok text { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 10px; fill: #fff; text-anchor: middle; }
+  .rh-tok.is-flat circle { opacity: 0.55; }
+
+  /* look + calls */
+  .rh-look { border-left: 3px solid var(--gold); background: var(--canvas-raised); padding: 0.55rem 0.8rem; margin: 0.5rem 0 0.75rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+  .rh-look .rh-label { width: 100%; }
+  .rh-look b { font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 1.05rem; }
+  .rh-look span:last-child { color: var(--ink-dim); font-size: 0.85rem; }
+  .rh-look.is-hot { border-left-color: var(--red); }
+  .rh-look.is-hot b { color: var(--red); animation: rhPulse 900ms ease-in-out infinite alternate; }
+  @keyframes rhPulse { from { opacity: 1; } to { opacity: 0.6; } }
+  .rh-callhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem; }
+  .rh-callhead .rh-label { font-size: 0.8rem; color: var(--ink); font-weight: 700; }
+  .rh-callhead .mono { font-size: 0.75rem; color: var(--ink-dim); }
+  .rh-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .rh-opt { position: relative; background: #eceae4; color: #111; border: 0; font: inherit; text-align: left; padding: 0.6rem 0.7rem 0.55rem; cursor: pointer;
+    display: flex; flex-direction: column; gap: 0.1rem; min-height: 4.1rem; }
+  .rh-opt:hover, .rh-opt:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+  .rh-opt:disabled { opacity: 0.45; cursor: wait; }
+  .rh-opt-k { position: absolute; top: 0.3rem; right: 0.45rem; font-size: 0.65rem; color: #666; }
+  .rh-opt-name { font-family: "Oswald", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 1.1rem; line-height: 1.1; }
+  .rh-opt-desc { font-size: 0.72rem; color: #444; line-height: 1.25; }
+  .rh-opts:has(.rh-opt:nth-child(7)) .rh-opt:last-child { grid-column: 1 / -1; min-height: 0; }
+
+  /* result card */
+  .rh-res { background: var(--canvas-raised); border: 1px solid var(--canvas-line); padding: 0.75rem; margin: 0.5rem 0; animation: rhIn 300ms ease both; text-align: left; }
+  @keyframes rhIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .rh-res-top { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start; }
+  .rh-delta { min-width: 3rem; height: 3rem; display: flex; align-items: center; justify-content: center; background: var(--canvas-line); font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1.25rem; padding: 0 0.3rem; }
+  .rh-delta.up { background: var(--gold); color: #111; }
+  .rh-delta.down { background: var(--red); color: #fff; }
+  .rh-res-head { font-family: "Oswald", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 1.05rem; line-height: 1.15; }
+  .rh-tone-good { color: var(--green); }
+  .rh-tone-bad { color: var(--red); }
+  .rh-res-lines { font-size: 0.86rem; line-height: 1.4; margin-top: 0.2rem; }
+  .rh-res-lines .win { color: var(--green); font-weight: 600; }
+  .rh-res-lines .loss { color: var(--red); font-weight: 600; }
+  .rh-res-lines .bell { color: var(--gold); }
+  .rh-res-wc { color: var(--ink-dim); font-size: 0.75rem; margin-top: 0.3rem; }
+  .rh-res-grade { display: flex; gap: 0.5rem; align-items: center; border-top: 1px solid var(--canvas-line); margin-top: 0.6rem; padding-top: 0.55rem; font-size: 0.86rem; }
+  .rh-sq { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; font-weight: 700; color: #111; flex: none; font-size: 0.85rem; }
+  .rh-sq.sm { width: 1rem; height: 1rem; font-size: 0.65rem; vertical-align: middle; }
+  .g-G { background: #3fb950; } .g-Y { background: #e3c341; } .g-O { background: #f08c2e; } .g-R { background: #e5484d; color: #fff; }
+  .rh-key { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; font-size: 0.82rem; margin: 0.5rem 0; }
+  .rh-between { text-align: center; margin-top: 0.5rem; }
+  .rh-between .rh-big { font-size: clamp(1.5rem, 7vw, 2.2rem); margin-top: 1rem; }
+
+  .rh-pbp { border-top: 1px solid var(--canvas-line); margin-top: 1rem; padding-top: 0.4rem; text-align: left; }
+  .rh-pbp-item { font-size: 0.8rem; line-height: 1.45; padding: 0.35rem 0; border-bottom: 1px solid var(--canvas-line); }
+  .rh-pbp-item .mono { color: var(--ink-dim); font-size: 0.68rem; margin-right: 0.2rem; }
+
+  /* end */
+  .rh-end { text-align: center; }
+  .rh-verdict { font-size: clamp(2rem, 9vw, 3rem); line-height: 1; margin: 0.25rem 0 0.4rem; text-transform: uppercase; }
+  .rh-end.is-won .rh-verdict { color: var(--green); }
+  .rh-end.is-lost .rh-verdict { color: var(--red); }
+  .rh-end.is-draw .rh-verdict { color: var(--gold); }
+  .rh-you-res { margin-bottom: 0.6rem; }
+  .rh-score { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin: 1.1rem 0 0.6rem; }
+  .rh-score b { font-size: 3.4rem; line-height: 1; color: var(--gold); }
+  .rh-score span { text-align: left; max-width: 13rem; color: var(--ink-dim); font-size: 0.85rem; line-height: 1.35; }
+  .rh-grid-lg { font-size: 1.25rem; line-height: 1.25; letter-spacing: 0.05em; }
+  .rh-counts { color: var(--ink-dim); font-size: 0.75rem; margin: 0.4rem 0; }
+  .rh-chart { width: 100%; height: 90px; display: block; background: var(--canvas-raised); border: 1px solid var(--canvas-line); }
+  .rh-chart polyline { fill: none; stroke: var(--gold); stroke-width: 2; }
+  .rh-chart .mid { stroke: var(--canvas-line); stroke-dasharray: 3 3; }
+  .rh-chart-ax { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--ink-dim); margin-top: 0.2rem; }
+  .rh-real { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.4rem; }
   .rh-real td, .rh-real th { padding: 0.3rem; border-bottom: 1px solid var(--canvas-line); }
   .rh-real th { color: var(--ink-dim); font-weight: 400; }
-  @media (max-width: 520px) { .rh-compare { grid-template-columns: 1fr; } .rh-opts { grid-template-columns: 1fr 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .rh-bar span { transition: none; } .rh-pos.is-alert, .rh-phase.is-new { animation: none; } }
+
+  /* modal + toast */
+  .rh-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+  .rh-modal-box { background: var(--canvas-raised); border: 1px solid var(--canvas-line); max-width: 30rem; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.1rem 1.2rem; position: relative; line-height: 1.5; font-size: 0.92rem; }
+  .rh-modal-box h3 { margin: 0 0 0.5rem; font-size: 1.5rem; text-transform: uppercase; }
+  .rh-modal-box ul { padding-left: 1.1rem; margin: 0 0 0.6rem; }
+  .rh-modal-box li { margin-bottom: 0.3rem; }
+  .rh-fine { color: var(--ink-dim); font-size: 0.8rem; }
+  .rh-x { position: absolute; top: 0.4rem; right: 0.6rem; background: none; border: 0; color: var(--ink-dim); font-size: 1.6rem; cursor: pointer; line-height: 1; }
+  .rh-toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: var(--canvas); padding: 0.55rem 1rem; font-size: 0.85rem; z-index: 60; }
+  @media (prefers-reduced-motion: reduce) { .rh-bar span, .rh-tok { transition: none; } .rh-look.is-hot b, .rh-res, .rh-spin { animation: none; } }
 </style>
 </head>
 <body>
@@ -125,7 +223,7 @@ __SHARED_STYLE__
   <main id="rh-app"></main>
 
   <footer class="disclaimer">
-    A game, not a prediction. Fighter numbers are rebuilt from each fighter's UFC fights before the one you're playing; the fight itself is simulated.
+    A game, not a prediction. Every spot is a real moment from a real UFC fight and both fighters use the numbers they had going in; the exchanges themselves are simulated.
   </footer>
 </div>
 <script>
