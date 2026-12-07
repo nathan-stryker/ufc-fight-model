@@ -137,9 +137,9 @@ print(f"wrote {predict_docs_path} (GitHub Pages copy)")
 # rebuilt every time the site is -- including the weekly scheduled refresh.
 build_seo_pages()
 
-# Games (/games/ hub + /games/rewrite-history/). Spot data comes from
+# Games (/games/ hub + /games/cornered/). Spot data comes from
 # src/build_games_data.py (rebuilt here so new fights join the pool; it
-# writes docs/games/rewrite-history/spots.json, which the game fetches, and
+# writes docs/games/cornered/spots.json, which the game fetches, and
 # the small inline meta read below); pages live one folder down, so their
 # nav uses root-absolute links.
 import subprocess  # noqa: E402
@@ -163,7 +163,19 @@ rh_page = (WEB_DIR / "rewrite_history_template.html").read_text(encoding="utf-8"
 rh_page = rh_page.replace("__SHARED_STYLE__", shared_style).replace("__SITE_NAV__", GAMES_NAV)
 rh_page = rh_page.replace("__GAMES_DATA__", f"window.GAMES_DATA = {games_data_json};")
 rh_page = with_icons(rh_page.replace("__REWRITE_HISTORY_JS__", (WEB_DIR / "rewrite_history.js").read_text(encoding="utf-8")))
-for rel, html in (("games/index.html", games_hub), ("games/rewrite-history/index.html", rh_page)):
+# The game was "Rewrite History" at /games/rewrite-history/ until 2026-12-07;
+# that address now just forwards to /games/cornered/ so shared links still work.
+rh_redirect = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cornered | Call the Card</title>
+<link rel="canonical" href="https://callthecard.com/games/cornered/">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/games/cornered/">
+<script>location.replace("/games/cornered/" + location.search + location.hash);</script>
+</head><body><p>Rewrite History is now <a href="/games/cornered/">Cornered</a>.</p></body></html>
+"""
+for rel, html in (("games/index.html", games_hub), ("games/cornered/index.html", rh_page),
+                  ("games/rewrite-history/index.html", rh_redirect)):
     path = docs_dir / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")

@@ -779,7 +779,7 @@ def build_index_and_sitemap():
         f"{SITE}/events/", body), encoding="utf-8")
     today = date.today().isoformat()
     urls = [(f"{SITE}/", today), (f"{SITE}/results.html", today), (f"{SITE}/predict.html", today), (f"{SITE}/events/", today),
-            (f"{SITE}/games/", today), (f"{SITE}/games/rewrite-history/", today)]
+            (f"{SITE}/games/", today), (f"{SITE}/games/cornered/", today)]
     for m in events:
         urls.append((f"{SITE}/events/{m['slug']}/", m["updated"]))
         for fdir in sorted((DOCS / "events" / m["slug"]).iterdir()):

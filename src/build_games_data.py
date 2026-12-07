@@ -14,7 +14,7 @@ the real round-by-round numbers) comes from the data. The only hand-written
 parts are the one-line stories for the CLASSICS below.
 
 Outputs:
-  docs/games/rewrite-history/spots.json   every spot (fetched by the game)
+  docs/games/cornered/spots.json   every spot (fetched by the game)
   web/rh_schedule.json                    the daily order -- append-only, so
                                           No. 12 stays the same fight forever
                                           as new fights join the pool
@@ -31,7 +31,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 RAW = ROOT / "data" / "raw"
-SPOTS_OUT = ROOT / "docs" / "games" / "rewrite-history" / "spots.json"
+SPOTS_OUT = ROOT / "docs" / "games" / "cornered" / "spots.json"
 SCHEDULE = ROOT / "web" / "rh_schedule.json"
 META_OUT = ROOT / "web" / "games_data.json"
 DAILY_START = "2026-12-07"  # No. 1
