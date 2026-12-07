@@ -595,6 +595,25 @@ MANUAL_CARDS = {
             frozenset({"israel adesanya", "roman kopylov"}): {"weight_class": "Middleweight", "is_title_fight": False},
         },
     },
+    "UFC 335": {
+        "main_card": 5,
+        "order": [
+            # Full running order from the user, 2026-12-07 (top of the card first).
+            ("Charles Oliveira", "Diego Lopes"),
+            ("Alex Pereira", "Sergei Pavlovich"),
+            ("Brandon Moreno", "Charles Johnson"),
+            ("King Green", "Jared Gordon"),
+            ("Damian Pinas", "Chris Ewert"),
+            ("Kyler Phillips", "Ethyn Ewing"),  # featured prelim
+            ("Chase Hooper", "Chris Padilla"),
+            ("Chris Gutierrez", "Cody Haddon"),
+            ("Quentin Pasley", "Junior Tafa"),
+            ("Jacqueline Cavalcanti", "Michelle Montague"),
+            ("Malcolm Wellmaker", "John Yannis"),
+            ("Angela Hill", "Shanelle Dyer"),
+            ("Roque Conceicao", "Nilson Rojas"),  # opener
+        ],
+    },
 }
 
 
