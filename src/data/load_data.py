@@ -15,6 +15,27 @@ import numpy as np
 import pandas as pd
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+SUPPLEMENT_DIR = RAW_DIR.parent / "supplement"
+
+
+def _read_raw(name: str) -> pd.DataFrame:
+    """A raw mirror file plus any data/supplement/ rows (src/data/backfill_ufccom.py)
+    for events the mirror doesn't have yet. Matched by event DATE, so once
+    the mirror catches up (whatever it calls the event) its rows win and the
+    supplement is ignored -- no double counting, nothing to clean up."""
+    raw = pd.read_csv(RAW_DIR / name)
+    supp_path = SUPPLEMENT_DIR / name
+    if not supp_path.exists():
+        return raw
+    supp = pd.read_csv(supp_path)
+    raw_events = pd.read_csv(RAW_DIR / "ufc_event_details.csv")
+    supp_events = pd.read_csv(SUPPLEMENT_DIR / "ufc_event_details.csv")
+    covered = set(raw_events["DATE"].str.strip())
+    keep = set(supp_events.loc[~supp_events["DATE"].str.strip().isin(covered), "EVENT"].str.strip())
+    supp = supp[supp["EVENT"].str.strip().isin(keep)]
+    if len(supp):
+        print(f"{name}: +{len(supp)} supplement row(s) for {sorted(keep)}")
+    return pd.concat([raw, supp], ignore_index=True)
 PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 HEIGHT_RE = re.compile(r"(\d+)'\s*(\d+)\"")
@@ -73,7 +94,7 @@ def _strip_cols(df: pd.DataFrame, cols) -> pd.DataFrame:
 
 
 def _real_event_names() -> set:
-    events = pd.read_csv(RAW_DIR / "ufc_event_details.csv")
+    events = _read_raw("ufc_event_details.csv")
     events = _strip_cols(events, ["EVENT"])
     return set(events["EVENT"])
 
@@ -243,8 +264,8 @@ OVERTURNED_TO_NC = {
 
 
 def load_fights(fighters: pd.DataFrame, real_events: set) -> pd.DataFrame:
-    results = pd.read_csv(RAW_DIR / "ufc_fight_results.csv")
-    events = pd.read_csv(RAW_DIR / "ufc_event_details.csv")
+    results = _read_raw("ufc_fight_results.csv")
+    events = _read_raw("ufc_event_details.csv")
 
     results = _strip_cols(results, ["EVENT", "BOUT", "OUTCOME", "WEIGHTCLASS", "METHOD", "URL"])
     events = _strip_cols(events, ["EVENT", "LOCATION"])
@@ -347,8 +368,8 @@ def load_fights(fighters: pd.DataFrame, real_events: set) -> pd.DataFrame:
 
 
 def load_round_stats(fighters: pd.DataFrame, fights: pd.DataFrame, real_events: set) -> pd.DataFrame:
-    stats = pd.read_csv(RAW_DIR / "ufc_fight_stats.csv")
-    fight_details = pd.read_csv(RAW_DIR / "ufc_fight_details.csv")
+    stats = _read_raw("ufc_fight_stats.csv")
+    fight_details = _read_raw("ufc_fight_details.csv")
 
     stats = _strip_cols(stats, ["EVENT", "BOUT", "ROUND", "FIGHTER"])
     fight_details = _strip_cols(fight_details, ["EVENT", "BOUT", "URL"])
