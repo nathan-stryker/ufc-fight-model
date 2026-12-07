@@ -731,7 +731,7 @@ def build_event(card, payload, metrics, preds=None, graded=None):
 
 
 def _redirect_page(to):
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<link rel="canonical" href="{SITE}{to}"><meta http-equiv="refresh" content="0; url={to}">'
             f'<title>Moved</title></head><body><a href="{to}">This card has moved.</a></body></html>')
 
