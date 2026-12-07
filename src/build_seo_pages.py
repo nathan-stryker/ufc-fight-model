@@ -333,6 +333,31 @@ def og_png(path, event_name, a_name, b_name, pick_line, p_a):
     img.save(path, optimize=True)
 
 
+def cornered_og_png(path):
+    """1200x630 share card for the daily game (/games/cornered/)."""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), "#16130E")
+    d = ImageDraw.Draw(img)
+    huge = ImageFont.truetype(str(FONT_DIR / "oswald-700.woff2"), 170)
+    mid = ImageFont.truetype(str(FONT_DIR / "barlow-700.woff2"), 38)
+    small = ImageFont.truetype(str(FONT_DIR / "barlow-700.woff2"), 30)
+    d.rectangle([0, 0, 14, H], fill="#D20A0A")
+    d.text((70, 60), "CALL THE CARD  ·  DAILY UFC GAME", font=small, fill="#C6963C")
+    d.text((62, 110), "CORNER", font=huge, fill="#F0E6D2")
+    d.text((62 + d.textlength("CORNER", font=huge), 110), "ED", font=huge, fill="#D20A0A")
+    d.text((70, 360), "You're in the losing corner of a real UFC fight.", font=mid, fill="#F0E6D2")
+    d.text((70, 410), "Make the calls. Rewrite history. One fight a day.", font=mid, fill="#A99878")
+    grid = "GGYGOGYRGG"
+    colors = {"G": "#4C9A52", "Y": "#C6963C", "O": "#B87333", "R": "#D20A0A"}
+    for i, g in enumerate(grid):
+        x = 70 + i * 58
+        d.rounded_rectangle([x, 500, x + 46, 546], radius=6, fill=colors[g])
+    url = "callthecard.com/games/cornered"
+    d.text((W - 60 - d.textlength(url, font=small), 508), url, font=small, fill="#A99878")
+    img.save(path, optimize=True)
+
+
 # ---------------------------------------------------------------- written breakdown
 FACTOR_PHRASE = {
     "elo_diff": "recent form", "height_in_diff": "height", "reach_in_diff": "reach", "age_years_diff": "the age gap",

@@ -173,6 +173,9 @@ rh_redirect = """<!doctype html>
 <script>location.replace("/games/cornered/" + location.search + location.hash);</script>
 </head><body><p>Rewrite History is now <a href="/games/cornered/">Cornered</a>.</p></body></html>
 """
+from src.build_seo_pages import cornered_og_png  # noqa: E402
+(docs_dir / "games" / "cornered").mkdir(parents=True, exist_ok=True)
+cornered_og_png(docs_dir / "games" / "cornered" / "og.png")
 for rel, html in (("games/index.html", games_hub), ("games/cornered/index.html", rh_page),
                   ("games/rewrite-history/index.html", rh_redirect)):
     path = docs_dir / rel
