@@ -1299,7 +1299,7 @@
 
   <div class="layout">
   <div class="main-col">
-  <section class="fight-card" id="fight-card"></section>
+  <section class="fight-card" id="fight-card"><div class="fc-header"><div class="fc-eyebrow">This Week&#39;s Card</div><h2 class="fc-event-name display"><a href="/events/ufc-335-oliveira-vs-lopes/">UFC 335 - Oliveira vs. Lopes</a></h2><div class="fc-event-meta mono">Saturday, December 12, 2026 &middot; T-Mobile Arena, Las Vegas, Nevada, United States</div></div><p>This weekend&#39;s UFC fight card: 13 fights at UFC 335 - Oliveira vs. Lopes, Saturday, December 12, 2026 at T-Mobile Arena, Las Vegas, Nevada, United States, with a prediction for every fight.</p><ol><li>Main event: <a href="/events/ufc-335-oliveira-vs-lopes/charles-oliveira-vs-diego-lopes/">Charles Oliveira vs. Diego Lopes</a> (Lightweight)</li><li>Co-main: <a href="/events/ufc-335-oliveira-vs-lopes/alex-pereira-vs-sergei-pavlovich/">Alex Pereira vs. Sergei Pavlovich</a> (Heavyweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/brandon-moreno-vs-charles-johnson/">Brandon Moreno vs. Charles Johnson</a> (Flyweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/king-green-vs-jared-gordon/">King Green vs. Jared Gordon</a> (Catchweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/damian-pinas-vs-chris-ewert/">Damian Pinas vs. Chris Ewert</a> (Light Heavyweight)</li><li>Featured prelim: <a href="/events/ufc-335-oliveira-vs-lopes/kyler-phillips-vs-ethyn-ewing/">Kyler Phillips vs. Ethyn Ewing</a> (Bantamweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/chase-hooper-vs-chris-padilla/">Chase Hooper vs. Chris Padilla</a> (Lightweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/chris-gutierrez-vs-cody-haddon/">Chris Gutierrez vs. Cody Haddon</a> (Bantamweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/quentin-pasley-vs-junior-tafa/">Quentin Pasley vs. Junior Tafa</a> (Light Heavyweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/jacqueline-cavalcanti-vs-michelle-montague/">Jacqueline Cavalcanti vs. Michelle Montague</a> (Women&#x27;s Bantamweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/malcolm-wellmaker-vs-john-yannis/">Malcolm Wellmaker vs. John Yannis</a> (Featherweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/angela-hill-vs-shanelle-dyer/">Angela Hill vs. Shanelle Dyer</a> (Women&#x27;s Strawweight)</li><li><a href="/events/ufc-335-oliveira-vs-lopes/roque-conceicao-vs-nilson-rojas/">Roque Conceicao vs. Nilson Rojas</a> (Flyweight)</li></ol></section>
   <section class="debut-section" id="debut-fighters"></section>
   </div>
 
@@ -3562,6 +3562,10 @@ const MODEL_DATA = {"total_fights":8871,"win_model":{"features":["elo_diff","hei
       return String(s).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase()
         .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     }
+    // Same as build_seo_pages.py's event_slug(): number-only after UFC 335.
+    function eventSlug(name, date) {
+      return seoSlug(String(date) > "2026-12-12" ? String(name).split(" - ")[0] : name);
+    }
 
     // Last-up-to-5 UFC results per fighter, data from fights.csv via
     // export_web_model.py's _recent_results_payload() -- scoped to just
@@ -3649,7 +3653,7 @@ const MODEL_DATA = {"total_fights":8871,"win_model":{"features":["elo_diff","hei
         // that the original text-button read as too heavy/prominent for
         // something optional (2026-09-10).
         // Written analysis page for this fight, built by src/build_seo_pages.py.
-        const fullLink = `<a class="fc-full-link" href="/events/${seoSlug(card.eventName)}/${seoSlug(fA.name)}-vs-${seoSlug(fB.name)}/">Read the full breakdown &rarr;</a>`;
+        const fullLink = `<a class="fc-full-link" href="/events/${eventSlug(card.eventName, card.eventDate)}/${seoSlug(fA.name)}-vs-${seoSlug(fB.name)}/">Read the full breakdown &rarr;</a>`;
         action = `
           ${fullLink}
           ${myPickHtml}

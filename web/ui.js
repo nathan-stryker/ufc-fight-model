@@ -209,6 +209,10 @@
       return String(s).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase()
         .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     }
+    // Same as build_seo_pages.py's event_slug(): number-only after UFC 335.
+    function eventSlug(name, date) {
+      return seoSlug(String(date) > "2026-12-12" ? String(name).split(" - ")[0] : name);
+    }
 
     // Last-up-to-5 UFC results per fighter, data from fights.csv via
     // export_web_model.py's _recent_results_payload() -- scoped to just
@@ -296,7 +300,7 @@
         // that the original text-button read as too heavy/prominent for
         // something optional (2026-09-10).
         // Written analysis page for this fight, built by src/build_seo_pages.py.
-        const fullLink = `<a class="fc-full-link" href="/events/${seoSlug(card.eventName)}/${seoSlug(fA.name)}-vs-${seoSlug(fB.name)}/">Read the full breakdown &rarr;</a>`;
+        const fullLink = `<a class="fc-full-link" href="/events/${eventSlug(card.eventName, card.eventDate)}/${seoSlug(fA.name)}-vs-${seoSlug(fB.name)}/">Read the full breakdown &rarr;</a>`;
         action = `
           ${fullLink}
           ${myPickHtml}

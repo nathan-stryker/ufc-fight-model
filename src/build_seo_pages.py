@@ -73,6 +73,18 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
+# Event pages used to be slugged by the full name ("ufc-fight-night-295-
+# adesanya-vs-magomedov"), so a headliner swap moved the whole card to a new
+# URL days before the fight and Google had to start over (FN 295, Dec 3).
+# Events after UFC 335 use just the number ("ufc-336"); older pages keep
+# their URLs. web/ui.js's eventSlug() mirrors this.
+STABLE_SLUGS_AFTER = "2026-12-12"
+
+
+def event_slug(name, date_str):
+    return slug(name.split(" - ")[0]) if str(date_str) > STABLE_SLUGS_AFTER else slug(name)
+
+
 def esc(s):
     return html.escape(str(s), quote=True)
 
@@ -628,7 +640,7 @@ def build_event(card, payload, metrics, preds=None, graded=None):
     fb = fighters_by_id(payload)
     hist, pre = payload["fighter_history"], payload.get("prefight_records", {})
     ev_name, ev_date = card["eventName"], card["eventDate"]
-    ev_slug = slug(ev_name)
+    ev_slug = event_slug(ev_name, ev_date)
     ev_dir = DOCS / "events" / ev_slug
     ev_dir.mkdir(parents=True, exist_ok=True)
     ev_url = f"/events/{ev_slug}/"

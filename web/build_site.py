@@ -38,6 +38,36 @@ out = out.replace("__PREDICTIONS_JS__", predictions_js)
 out = out.replace("__NEWS_RENDER_JS__", news_render_js)
 out = out.replace("__RESULTS_RENDER_JS__", results_render_js)
 out = out.replace("__UI_JS__", ui_js)
+
+
+def static_card_html(card):
+    """Plain-HTML copy of this week's card inside #fight-card. ui.js replaces
+    it on load, so visitors never see it; it's for crawlers' first pass over
+    the raw HTML, which otherwise had ~70 words and no card at all (search
+    impressions for "ufc fight card this weekend", 2026-12-08)."""
+    import datetime
+    import html as _html
+    from src.build_seo_pages import event_slug, slug
+    if not card or not card.get("bouts"):
+        return ""
+    esc = _html.escape
+    name, loc = card["eventName"], card.get("eventLocation") or ""
+    d = datetime.date.fromisoformat(card["eventDate"])
+    when = f"{d:%A, %B} {d.day}, {d.year}"
+    ev = f"/events/{event_slug(name, card['eventDate'])}/"
+    tiers = {"main_event": "Main event", "co_main": "Co-main", "featured_prelim": "Featured prelim"}
+    rows = "".join(
+        f'<li>{tiers.get(b.get("tier"), "")}{": " if b.get("tier") in tiers else ""}'
+        f'<a href="{ev}{slug(b["nameA"])}-vs-{slug(b["nameB"])}/">{esc(b["nameA"])} vs. {esc(b["nameB"])}</a>'
+        f' ({esc(b.get("weightClass") or "")})</li>' for b in card["bouts"])
+    return (f'<div class="fc-header"><div class="fc-eyebrow">This Week&#39;s Card</div>'
+            f'<h2 class="fc-event-name display"><a href="{ev}">{esc(name)}</a></h2>'
+            f'<div class="fc-event-meta mono">{esc(when)}{" &middot; " + esc(loc) if loc else ""}</div></div>'
+            f'<p>This weekend&#39;s UFC fight card: {len(card["bouts"])} fights at {esc(name)}, {esc(when)}'
+            f'{" at " + esc(loc) if loc else ""}, with a prediction for every fight.</p><ol>{rows}</ol>')
+
+
+out = out.replace("__STATIC_CARD__", static_card_html(json.loads(model_data_json).get("upcoming_card")))
 # Home page's daily game banner numbers days from the game's start date.
 out = out.replace("__RH_DAILY_START__", json.loads((WEB_DIR / "games_data.json").read_text(encoding="utf-8"))["dailyStart"])
 out = with_icons(out)
