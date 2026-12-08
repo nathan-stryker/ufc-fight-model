@@ -750,7 +750,9 @@ def build_event(card, payload, metrics, preds=None, graded=None):
     (ev_dir / "index.html").write_text(page(f"{short_ev} {kind}: Every Fight | Call the Card", ev_desc, f"{SITE}{ev_url}", body),
                                        encoding="utf-8")
     (ev_dir / "event.json").write_text(json.dumps({"name": ev_name, "date": ev_date, "updated": date.today().isoformat(),
-                                                   "fights": len(bouts), "graded": graded is not None}), encoding="utf-8")
+                                                   "fights": len(bouts), "graded": graded is not None, "location": location,
+                                                   "bouts": [_bout_summary(b, fs, r) for b, a, c, fs, r, _ in bouts]}),
+                                   encoding="utf-8")
     # Stale fight pages linger in the sitemap. On an upcoming card, drop any
     # page not on the card (a scratched bout). On any card, drop a page whose
     # pairing is live under the other corner order -- the source flipping
@@ -765,6 +767,14 @@ def build_event(card, payload, metrics, preds=None, graded=None):
     if preds is not None:
         redirect_renamed_event(ev_slug, slug(short_ev), live)
     return len(bouts)
+
+
+def _bout_summary(b, f_slug, r):
+    out = {"a": b["nameA"], "b": b["nameB"], "slug": f_slug, "tier": b.get("tier"), "wc": b.get("weightClass")}
+    if r is not None:
+        p_a = r["prob_a_wins"]
+        out["pick"], out["pct"] = (b["nameA"], round(p_a * 100)) if p_a >= 0.5 else (b["nameB"], round((1 - p_a) * 100))
+    return out
 
 
 def _redirect_page(to):
@@ -808,12 +818,49 @@ def build_index_and_sitemap():
     events.sort(key=lambda m: m["date"], reverse=True)
     items = "".join(f'<a href="/events/{m["slug"]}/">{esc(m["name"])}<span class="mono">{nice_date(m["date"])}'
                     f'{" · results" if m["graded"] else " · predictions"}</span></a>' for m in events)
-    body = (f'<div class="fc-header"><div class="fc-eyebrow">Archive</div><h2 class="fc-event-name display seo-title">'
+    # Search Console (2026-12-08): /events/ drew all 504 impressions for "ufc
+    # fight card this weekend" and no clicks -- its title and heading said
+    # "archive". Lead with the next card so the result answers the search.
+    today_d = date.today()
+    nxt = min((m for m in events if not m["graded"] and m.get("bouts") and m["date"] >= today_d.isoformat()),
+              key=lambda m: m["date"], default=None)
+    title = "UFC Predictions & Picks by Event | Call the Card"
+    desc = "Every UFC card we've called: fight-by-fight predictions, win odds and how the model did."
+    top, jsonld = "", None
+    if nxt:
+        ev_d = datetime.strptime(nxt["date"], "%Y-%m-%d").date()
+        short = nxt["name"].split(" - ")[0]
+        soon = (ev_d - today_d).days <= 6
+        label = "UFC Fight Card This Weekend" if soon else "Next UFC Fight Card"
+        day = f"{ev_d:%A, %B} {ev_d.day}"
+        city = (nxt.get("location") or "").split(",")
+        where = city[1].strip() if len(city) > 2 else (nxt.get("location") or "")
+        title = f"{label}: {short} Predictions | Call the Card"
+        desc = (f"{nxt['name']}, {day}{' in ' + where if where else ''}. The model's pick and win odds for all "
+                f"{len(nxt['bouts'])} fights, plus every past card and how the picks did.")
+        tiers = {"main_event": "Main event", "co_main": "Co-main", "featured_prelim": "Featured prelim"}
+        rows = "".join(
+            f'<a href="/events/{nxt["slug"]}/{x["slug"]}/">'
+            f'{tiers[x["tier"]] + ": " if x.get("tier") in tiers else ""}{esc(x["a"])} vs {esc(x["b"])}'
+            f'<span class="mono">{esc(x.get("wc") or "")}'
+            f'{" · pick: " + esc(x["pick"].split()[-1]) + " " + str(x["pct"]) + "%" if x.get("pick") else ""}</span></a>'
+            for x in nxt["bouts"])
+        top = (f'<div class="fc-header"><div class="fc-eyebrow">{"This weekend" if soon else "Up next"}</div>'
+               f'<h2 class="fc-event-name display seo-title">{label}</h2>'
+               f'<div class="fc-event-meta mono">{esc(nxt["name"])} &middot; {esc(day)}, {ev_d.year}'
+               f'{" &middot; " + esc(nxt["location"]) if nxt.get("location") else ""}</div></div>'
+               f'<p class="seo-intro">{esc(nxt["name"])} is {"this weekend" if soon else "the next UFC card"}: '
+               f'{len(nxt["bouts"])} fights on {esc(day)}{", " + esc(nxt["location"]) if nxt.get("location") else ""}. '
+               f'Here is the model&#39;s pick for every fight; open any bout for the full breakdown.</p>'
+               f'<div class="seo-more">{rows}</div>'
+               f'<p class="seo-intro"><a href="/events/{nxt["slug"]}/">See the full {esc(short)} card &rarr;</a></p>')
+        jsonld = {"@context": "https://schema.org", "@type": "SportsEvent", "name": nxt["name"], "startDate": nxt["date"],
+                  "sport": "Mixed martial arts", "url": f"{SITE}/events/{nxt['slug']}/"}
+        if nxt.get("location"):
+            jsonld["location"] = {"@type": "Place", "name": nxt["location"]}
+    body = (f'{top}<div class="fc-header"><div class="fc-eyebrow">Archive</div><h2 class="fc-event-name display seo-title">'
             f'UFC Predictions by Event</h2></div><div class="seo-more">{items}</div>')
-    (DOCS / "events" / "index.html").write_text(page(
-        "UFC Predictions & Picks by Event | Call the Card",
-        "Every UFC card we've called: fight-by-fight predictions, win odds and how the model did.",
-        f"{SITE}/events/", body), encoding="utf-8")
+    (DOCS / "events" / "index.html").write_text(page(title, desc, f"{SITE}/events/", body, jsonld=jsonld), encoding="utf-8")
     today = date.today().isoformat()
     urls = [(f"{SITE}/", today), (f"{SITE}/results.html", today), (f"{SITE}/predict.html", today), (f"{SITE}/events/", today),
             (f"{SITE}/games/", today), (f"{SITE}/games/cornered/", today)]
