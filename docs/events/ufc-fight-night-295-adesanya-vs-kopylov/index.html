@@ -1166,6 +1166,14 @@
     .dg-cta { text-align: left; }
   }
 
+  /* Season scoreboard under the card header (model vs you). Not sticky. */
+  .fc-scoreboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; margin: 0.2rem auto 1.4rem;
+    padding: 0.55rem 0.9rem; max-width: 640px; border: 1px solid var(--canvas-line); background: var(--canvas-raised);
+    font-size: 0.8rem; color: var(--ink-dim); text-align: center; }
+  .fc-scoreboard strong { color: var(--ink); font-weight: 600; }
+  .fc-scoreboard .sb-label { color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.68rem; margin-right: 0.35rem; }
+  .fc-scoreboard .sb-sub { flex-basis: 100%; font-size: 0.72rem; }
+
   /* Sticky section nav -- added so the page reads as distinct "rooms" you
      can jump between and always know which one you're in, rather than one
      long undifferentiated scroll. Each link's active/hover color is tied to

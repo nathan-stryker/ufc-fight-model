@@ -231,6 +231,10 @@
         (b.nameA === p.fighter_b && b.nameB === p.fighter_a)
       );
       if (!bout) return;
+      // Bouts from the season record (model_record.json) carry their card
+      // date: never settle a pick with a result from before it was logged,
+      // or an old meeting would settle a pick on a rematch.
+      if (bout.date && p.logged_at && bout.date < p.logged_at.slice(0, 10)) return;
       if (bout.outcome !== "a" && bout.outcome !== "b") return;
       const bucket = METHOD_BUCKET[bout.method];
       if (!bucket) return;
@@ -525,6 +529,21 @@
       return p ? pickSummary(p) : null;
     },
     autoSettleFromResults,
+    // Home page scoreboard: your settled record, and the model's record on
+    // those same fights (model_winner is the model's pick when you logged).
+    recordSummary() {
+      load();
+      const settled = preds.filter((p) => p.status === "settled");
+      const withModel = settled.filter((p) => p.model_winner);
+      return {
+        hits: settled.filter((p) => isCorrectWinner(p)).length,
+        n: settled.length,
+        modelHits: withModel.filter((p) => p.model_winner === p.actual_winner).length,
+        sameHits: withModel.filter((p) => isCorrectWinner(p)).length,
+        modelN: withModel.length,
+        pending: preds.filter((p) => p.status === "pending").length,
+      };
+    },
     importCsvText(text, mode = "merge") {
       const rows = parseCsv(text);
       if (mode === "replace") {

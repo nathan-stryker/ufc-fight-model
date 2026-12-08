@@ -2,6 +2,7 @@
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -67,6 +68,8 @@ def static_card_html(card):
             f'{" at " + esc(loc) if loc else ""}, with a prediction for every fight.</p><ol>{rows}</ol>')
 
 
+subprocess.run([sys.executable, "-m", "src.build_model_record"], cwd=WEB_DIR.parent, check=True)
+out = out.replace("__MODEL_RECORD__", "const MODEL_RECORD = " + (WEB_DIR / "model_record.json").read_text(encoding="utf-8") + ";")
 out = out.replace("__STATIC_CARD__", static_card_html(json.loads(model_data_json).get("upcoming_card")))
 # Home page's daily game banner numbers days from the game's start date.
 out = out.replace("__RH_DAILY_START__", json.loads((WEB_DIR / "games_data.json").read_text(encoding="utf-8"))["dailyStart"])

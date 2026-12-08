@@ -1165,6 +1165,14 @@
     .dg-cta { text-align: left; }
   }
 
+  /* Season scoreboard under the card header (model vs you). Not sticky. */
+  .fc-scoreboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; margin: 0.2rem auto 1.4rem;
+    padding: 0.55rem 0.9rem; max-width: 640px; border: 1px solid var(--canvas-line); background: var(--canvas-raised);
+    font-size: 0.8rem; color: var(--ink-dim); text-align: center; }
+  .fc-scoreboard strong { color: var(--ink); font-weight: 600; }
+  .fc-scoreboard .sb-label { color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.68rem; margin-right: 0.35rem; }
+  .fc-scoreboard .sb-sub { flex-basis: 100%; font-size: 0.72rem; }
+
   /* Sticky section nav -- added so the page reads as distinct "rooms" you
      can jump between and always know which one you're in, rather than one
      long undifferentiated scroll. Each link's active/hover color is tied to
@@ -2021,6 +2029,10 @@ const LAST_RESULTS_DATA = {"eventName":"UFC Fight Night 295 - Adesanya vs. Kopyl
         (b.nameA === p.fighter_b && b.nameB === p.fighter_a)
       );
       if (!bout) return;
+      // Bouts from the season record (model_record.json) carry their card
+      // date: never settle a pick with a result from before it was logged,
+      // or an old meeting would settle a pick on a rematch.
+      if (bout.date && p.logged_at && bout.date < p.logged_at.slice(0, 10)) return;
       if (bout.outcome !== "a" && bout.outcome !== "b") return;
       const bucket = METHOD_BUCKET[bout.method];
       if (!bucket) return;
@@ -2315,6 +2327,21 @@ const LAST_RESULTS_DATA = {"eventName":"UFC Fight Night 295 - Adesanya vs. Kopyl
       return p ? pickSummary(p) : null;
     },
     autoSettleFromResults,
+    // Home page scoreboard: your settled record, and the model's record on
+    // those same fights (model_winner is the model's pick when you logged).
+    recordSummary() {
+      load();
+      const settled = preds.filter((p) => p.status === "settled");
+      const withModel = settled.filter((p) => p.model_winner);
+      return {
+        hits: settled.filter((p) => isCorrectWinner(p)).length,
+        n: settled.length,
+        modelHits: withModel.filter((p) => p.model_winner === p.actual_winner).length,
+        sameHits: withModel.filter((p) => isCorrectWinner(p)).length,
+        modelN: withModel.length,
+        pending: preds.filter((p) => p.status === "pending").length,
+      };
+    },
     importCsvText(text, mode = "merge") {
       const rows = parseCsv(text);
       if (mode === "replace") {

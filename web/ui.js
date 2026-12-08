@@ -163,6 +163,33 @@
   // spelling mismatch between Sherdog and our data, has genuinely nothing
   // to predict from, so it's shown as plain text rather than wired to a
   // broken/guessed action.
+  // Season scoreboard: the model's record on real pre-fight picks
+  // (MODEL_RECORD, src/build_model_record.py) next to your own saved picks.
+  function scoreboardHtml() {
+    if (typeof MODEL_RECORD === "undefined" || !MODEL_RECORD.cards || !MODEL_RECORD.cards.length) return "";
+    let hits = 0, misses = 0;
+    MODEL_RECORD.cards.forEach((c) => c.bouts.forEach((b) => {
+      if ((b.pick === "a" || b.pick === "b") && (b.outcome === "a" || b.outcome === "b")) {
+        if (b.pick === b.outcome) hits++; else misses++;
+      }
+    }));
+    const pctOf = (h, n) => (n ? Math.round((100 * h) / n) : 0) + "%";
+    const since = new Date(MODEL_RECORD.since + "T00:00:00Z")
+      .toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    const me = window.MyPredictions && window.MyPredictions.recordSummary ? window.MyPredictions.recordSummary() : null;
+    const model = `<span><span class="sb-label">Model</span><strong>${hits}-${misses}</strong> (${pctOf(hits, hits + misses)}) since ${since}</span>`;
+    let you, sub = "";
+    if (me && me.n) {
+      you = `<span><span class="sb-label">You</span><strong>${me.hits}-${me.n - me.hits}</strong> (${pctOf(me.hits, me.n)})</span>`;
+      if (me.modelN) {
+        sub = `<span class="sb-sub">On the fights you picked: you ${me.sameHits}-${me.modelN - me.sameHits}, model ${me.modelHits}-${me.modelN - me.modelHits}</span>`;
+      }
+    } else {
+      you = `<span><span class="sb-label">You</span>make your picks below to start your record</span>`;
+    }
+    return `<div class="fc-scoreboard mono">${model}${you}${sub}</div>`;
+  }
+
   function renderUpcomingCard() {
     const section = document.getElementById("fight-card");
     if (!section) return;
@@ -374,6 +401,7 @@
         <div class="fc-eyebrow">This week's card</div>
         <h2 class="fc-event-name display">${escapeHtml(card.eventName)}</h2>
         <div class="fc-event-meta mono">${escapeHtml(eventDate)} &middot; ${escapeHtml(card.eventLocation)}</div>      </div>
+      ${scoreboardHtml()}
       ${bodyHtml}`;
 
     section.querySelectorAll(".fc-form-badge").forEach((btn) => {
