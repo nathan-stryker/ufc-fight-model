@@ -76,6 +76,8 @@
     } catch (e) {
       storageOk = false;
     }
+    // Keep the home sidebar scoreboard current as picks are made/removed.
+    if (historyRoot) renderHistory();
   }
   function nextId() {
     return `mp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -461,20 +463,43 @@
   // Individual picks still live on their fight-card row (mountCardPick,
   // "Remove pick") and still auto-settle against real results, so this
   // teaser is just a running scoreboard, not the only way to see a pick.
+  // Home sidebar scoreboard (replaced the old "My Predictions" teaser,
+  // 2026-12-08): the model's season record on real pre-fight picks
+  // (MODEL_RECORD, src/build_model_record.py) next to your saved picks.
   function renderHistoryTeaser() {
-    const rep = computeReport();
+    const settled = preds.filter((p) => p.status === "settled");
     const pendingCount = preds.filter((p) => p.status === "pending").length;
-    const box = el("div");
-    box.appendChild(el("div", "lr-header", '<h2 class="lr-title display">My Predictions</h2>'));
-    if (preds.length === 0) {
-      box.appendChild(el("div", "pt-empty-hint", "Log your picks to build your own track record."));
-    } else {
-      const summary = el("div", "mp-teaser-summary mono");
-      summary.innerHTML = rep.n
-        ? `${pendingCount} pending &middot; ${pct(rep.winnerAcc)} winner accuracy (${rep.n} settled)`
-        : `${pendingCount} pending &middot; no settled predictions yet`;
-      box.appendChild(summary);
+    const hits = settled.filter((p) => isCorrectWinner(p)).length;
+    const withModel = settled.filter((p) => p.model_winner);
+    const sameHits = withModel.filter((p) => isCorrectWinner(p)).length;
+    const modelSame = withModel.filter((p) => p.model_winner === p.actual_winner).length;
+    const pctOf = (h, n) => (n ? Math.round((100 * h) / n) + "%" : "—");
+
+    let mH = 0, mM = 0, since = "";
+    const rec = typeof MODEL_RECORD !== "undefined" ? MODEL_RECORD : null;
+    if (rec && rec.cards) {
+      rec.cards.forEach((c) => c.bouts.forEach((b) => {
+        if ((b.pick === "a" || b.pick === "b") && (b.outcome === "a" || b.outcome === "b")) {
+          if (b.pick === b.outcome) mH++; else mM++;
+        }
+      }));
+      since = new Date(rec.since + "T00:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
     }
+
+    const box = el("div");
+    box.appendChild(el("div", "lr-header", '<h2 class="lr-title display">Scoreboard</h2>'));
+    const row = (who, rec, p) => `<div class="sb-row"><span class="sb-who">${who}</span><span class="sb-rec">${rec}</span><span class="sb-pct">${p}</span></div>`;
+    let html = "";
+    if (mH + mM) html += row("Model", `${mH}-${mM}`, pctOf(mH, mH + mM));
+    html += settled.length ? row("You", `${hits}-${settled.length - hits}`, pctOf(hits, settled.length))
+      : row("You", "&mdash;", "");
+    const notes = [];
+    if (withModel.length) notes.push(`On the fights you picked: you ${sameHits}-${withModel.length - sameHits}, model ${modelSame}-${withModel.length - modelSame}.`);
+    if (since) notes.push(`Model record is every real pre-fight pick since ${since}.`);
+    if (pendingCount) notes.push(`${pendingCount} pick${pendingCount === 1 ? "" : "s"} pending.`);
+    else if (!settled.length) notes.push("Make your picks on this week's card to start your record.");
+    box.appendChild(el("div", "sb-table mono", html));
+    box.appendChild(el("div", "sb-notes", notes.join(" ")));
     return box;
   }
 
