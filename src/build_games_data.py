@@ -38,6 +38,16 @@ DAILY_START = "2026-12-07"  # No. 1
 SCHEDULE_AHEAD = 120  # keep this many days scheduled past today
 
 # Famous ones get a story, open the daily schedule, and make up Classics mode.
+# Fights pinned to a specific day, e.g. a rematch-week tie-in. May be outside
+# the five-round pool (the engine plays any round count). Only future days:
+# a pinned id is inserted at its day and later days shift back by one.
+# (date, event prefix, player = losing corner, story)
+PINNED = [
+    ("2026-12-12", "UFC Fight Night: Whittaker vs. Aliskerov", "Sergei Pavlovich",
+     "Pavlovich fights Alex Pereira at UFC 335 this weekend. Back in Riyadh in June 2024, Alexander Volkov "
+     "out-pointed him over three rounds. Take Pavlovich's corner for the last round and change it."),
+]
+
 CLASSICS = [
     ("UFC 193", "Ronda Rousey",
      "Unbeaten and an overwhelming favorite. Rousey chased Holm in straight lines, ate counters, and could never get her judo going."),
@@ -149,6 +159,13 @@ def main():
     pool = fights[(fights.time_format == "5 Rnd (5-5-5-5-5)") & fights.winner_id.notna()
                   & ~fights.is_draw.astype(bool) & ~fights.is_no_contest.astype(bool)
                   & ~fights.method.fillna("").str.startswith("DQ")]
+    pinned_ids = {}
+    for day, ev, player, story in PINNED:
+        c = fights[(fights.event == ev) & ((fights.fighter_1_name == player) | (fights.fighter_2_name == player))
+                   & fights.winner_id.notna()]
+        assert len(c) == 1, (ev, player, len(c))
+        pinned_ids[c.iloc[0].fight_id] = (day, story)
+    pool = pd.concat([pool, fights[fights.fight_id.isin(pinned_ids) & ~fights.fight_id.isin(pool.fight_id)]])
     rstats = {k: g for k, g in rounds.groupby("fight_id")}
 
     classic_ids = {}
@@ -176,12 +193,15 @@ def main():
         sid = f.fight_id.rstrip("/").split("/")[-1]
         spot = {
             "id": sid, "ev": f.event.split(":")[0].strip(), "evf": f.event.strip(), "d": f.event_date,
-            "wc": wclass.get(f.fight_id) or f.weightclass, "n": 5,
+            "wc": wclass.get(f.fight_id) or f.weightclass,
+            "n": int(f.time_format.split()[0]) if str(f.time_format).split()[0].isdigit() else 5,
             "p": bio(loser, f.event_date, entering(loser, f.event_date)),
             "o": bio(winner, f.event_date, entering(winner, f.event_date)),
             "h": {"m": f.method, "r": int(f.round), "t": f.time, "dt": details.get(f.fight_id, ""), "s": int(f.secs)},
             "rr": rr,
         }
+        if f.fight_id in pinned_ids:
+            spot["st"] = pinned_ids[f.fight_id][1]
         if f.fight_id in classic_ids:
             spot["st"] = classic_ids[f.fight_id][1]
             spot["c"] = 1
@@ -202,14 +222,26 @@ def main():
     for ev, player, _ in CLASSICS:
         classic_order += [s["id"] for s in spots if s.get("c") and s["ev"] == ev and s["p"]["n"] == player]
     rng = random.Random(len(sched) + 20261207)
-    titles = sorted(s["id"] for s in spots if "Title" in s["wc"] and s["id"] not in used and not s.get("c"))
-    others = sorted(s["id"] for s in spots if "Title" not in s["wc"] and s["id"] not in used and not s.get("c"))
+    pinned_sids = {fid.rstrip("/").split("/")[-1] for fid in pinned_ids}
+    titles = sorted(s["id"] for s in spots if "Title" in s["wc"] and s["id"] not in used and not s.get("c")
+                    and s["id"] not in pinned_sids)
+    others = sorted(s["id"] for s in spots if "Title" not in s["wc"] and s["id"] not in used and not s.get("c")
+                    and s["id"] not in pinned_sids)
     rng.shuffle(titles)
     rng.shuffle(others)
     queue = [i for i in classic_order if i not in used] + titles + others
     days_needed = (pd.Timestamp.today().normalize() - pd.Timestamp(DAILY_START)).days + 1 + SCHEDULE_AHEAD
     while len(sched) < days_needed and queue:
         sched.append(queue.pop(0))
+    today_iso = pd.Timestamp.today().strftime("%Y-%m-%d")
+    for fid, (day, _) in pinned_ids.items():
+        sid = fid.rstrip("/").split("/")[-1]
+        idx = (pd.Timestamp(day) - pd.Timestamp(DAILY_START)).days
+        if day < today_iso or (idx < len(sched) and sched[idx] == sid):
+            continue  # already placed, or the day has passed (never rewrite past days)
+        if sid in sched:
+            sched.remove(sid)
+        sched.insert(idx, sid)
     SCHEDULE.write_text(json.dumps(sched, indent=0), encoding="utf-8")
 
     META_OUT.write_text(json.dumps({
